@@ -1080,7 +1080,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .wsum.v2{background:none;padding:0;gap:8px;margin:6px 0 4px}.wsum.v2 div{background:var(--surface);border-radius:16px;padding:12px 4px}.wsum.v2 b{font-size:24px}
 .wd-box{background:var(--surface);border-radius:18px;padding:2px 14px;margin-top:8px}
 .wd-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}.wd-r+.wd-r{border-top:1px solid var(--line)}
-.wd-n{min-width:0}.wd-n b{display:block;font-size:16px;font-weight:800;word-break:keep-all}.wd-n small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.wd-n{min-width:0}.wd-n b{display:block;font-size:16px;font-weight:800;word-break:keep-all}.wd-n small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;word-break:keep-all;line-height:1.4}
 .wd-t{display:flex;align-items:center;gap:6px;flex:none;font-size:13px;color:var(--muted);font-weight:600}.wd-t b{font-size:15.5px;font-weight:800;color:var(--ink)}.wd-t .kb{margin:0}
 .wd-same{margin:6px 0 0;background:var(--amber-soft,#fff4d6);color:var(--amber,#7a5300);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600}
 .wd .note{margin:6px 0 0}
@@ -2319,7 +2319,7 @@ function drawWeek() {
       h += `<div class="wd-box">${d.t.stops
         .map(
           s =>
-            `<div class="wd-r"><div class="wd-n"><b>${esc(placeName(s.name))}</b>${s.area ? `<small>${esc(s.area)}</small>` : ''}</div><div class="wd-t"><b>${esc(s.time || '')}</b>${kb(s.kind)}<span>${s.units != null ? s.units + '대' : ''}</span></div></div>`
+            `<div class="wd-r"><div class="wd-n"><b>${esc(placeName(s.name))}</b>${(a => (a ? `<small>${esc(a)}</small>` : s.area ? `<small>${esc(s.area)}</small>` : ''))(cleanAddr((GEO[mapQuery(s)] || {}).addr))}</div><div class="wd-t"><b>${esc(s.time || '')}</b>${kb(s.kind)}<span>${s.units != null ? s.units + '대' : ''}</span></div></div>`
         )
         .join('')}</div>${d.t.stops.filter(s => othersTxt(d, s)).map(s => `<p class="wd-same">같은 현장 · ${esc(placeName(s.name))}: ${esc(othersTxt(d, s))}</p>`).join('')}`;
     if (d.sup.length) h += `<p class="note">비고: ${esc(d.sup.join(' / '))}</p>`;
@@ -2360,6 +2360,7 @@ function drawPanel(dx) {
   p.style.animation = '';
   if (sel === 'week') {
     p.innerHTML = drawWeek();
+    weekAddrs();
     return;
   }
   const d = days.find(x => x.iso === sel);
@@ -3192,7 +3193,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.43';
+const PAGE_VER = '3.44';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
@@ -3379,6 +3380,22 @@ function ensureOrigin() {
   return originP;
 }
 // 하루치 위치 + 구간 거리를 서버에 한 번에 물어 GEO·LEGS 를 채움 (서버가 예전 버전이면 위치만)
+// 이번 주 화면: 현장 이름 밑 실주소 — 아직 찾지 않은 날은 찾아서 한 번 다시 그림
+let weekAddrBusy = false;
+async function weekAddrs() {
+  if (!SERVER || weekAddrBusy) return;
+  const wds = (wkDays().length ? wkDays() : days).filter(d => d.t && needFor(d).length);
+  if (!wds.length) return;
+  weekAddrBusy = true;
+  try {
+    await cfgReady;
+    await Promise.all([loadRecptn(), ensureOrigin()]);
+    for (const d of wds) await fetchDay(d).catch(() => {});
+  } finally {
+    weekAddrBusy = false;
+  }
+  if (sel === 'week') $('panel').innerHTML = drawWeek();
+}
 async function fetchDay(d) {
   const need = needFor(d);
   const order = d.t.stops
