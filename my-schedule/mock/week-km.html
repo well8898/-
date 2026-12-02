@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>이번 주 이동거리 시안</title>
+<style>
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_regular.otf");font-weight:400 500}
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_bold.otf");font-weight:600 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#d5d9de}body{font-family:P,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.board{display:flex;gap:26px;padding:30px;width:max-content}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;width:390px}
+.cap{font:800 17px P;color:#1d232b;text-align:center}.cap small{display:block;font:500 13px/1.5 P;color:#4b5562;margin-top:3px}
+.ph{width:390px;height:860px;border-radius:34px;overflow:hidden;background:#17171c;color:#f2f4f6;padding:22px 18px}
+.h{display:flex;justify-content:space-between;align-items:baseline}.h b{font:800 22px P}.h span{font:700 15px P;color:#b0b8c1}
+.cw{display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px;font:600 14px P;color:#b0b8c1}.cw b{color:#f2f4f6}
+.cw em{font-style:normal;font:700 14px P;background:#24252b;border-radius:12px;padding:8px 12px;color:#f2f4f6}
+.box{background:#24252b;border-radius:20px;padding:4px 16px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0}.r+.r{border-top:1px solid #2e3038}
+.n b{display:block;font:800 17px P}.n small{display:block;font:500 13px P;color:#9aa3ae;margin-top:2px}
+.t{display:flex;align-items:center;gap:6px;flex:none;font:600 13px P;color:#b0b8c1}.t b{font:800 16px P;color:#f2f4f6}.t i{font-style:normal;font:700 12px P;background:#2e3038;border-radius:7px;padding:2px 7px}
+/* A: 구간 거리를 줄 사이에 */
+.sg{display:flex;align-items:center;gap:6px;padding:2px 0 2px 2px;font:800 12.5px P;color:#6aa0ff}.sg small{font:600 12px P;color:#9aa3ae}
+.sg::before{content:"↓";font-weight:900}
+.ep{font:700 13px P;color:#9aa3ae;padding:9px 0}.ep b{color:#f2f4f6}
+/* B: 각 줄 오른쪽 아래 */
+.km{display:block;text-align:right;font:800 12.5px P;color:#6aa0ff;margin-top:3px}.km small{font:600 11.5px P;color:#9aa3ae}
+.bk{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #2e3038;font:700 13.5px P;color:#9aa3ae}.bk b{color:#6aa0ff}
+</style></head><body><div class="board">
+
+<div class="col"><div class="cap">A. 현장 사이에 구간 거리<small>오늘 화면과 같은 방식 · 지사 출발 → 현장 → … → 복귀<br>거리와 걸리는 시간이 현장 사이 파란 글씨로</small></div>
+<div class="ph">
+<div class="h"><b>30 월</b><span>10조 · 4현장 6대 · 43.5km</span></div>
+<div class="cw"><span>주검: <b>승돌이</b> · 보조: <b>윤서준</b></span><em>✎ 고치기</em></div>
+<div class="box">
+<div class="ep"><b>지사 출발</b></div>
+<div class="sg">14.2km<small>22분</small></div>
+<div class="r"><div class="n"><b>춘광2차아파트</b><small>창원시 의창구 북면 신촌본포로 12-13</small></div><div class="t"><b>10:00</b><i>정기</i>3대</div></div>
+<div class="sg">3.1km<small>6분</small></div>
+<div class="r"><div class="n"><b>하천초등학교</b><small>창원시 의창구 북면 하천로 145</small></div><div class="t"><b>13:00</b><i>정기</i>1대</div></div>
+<div class="sg">4.6km<small>9분</small></div>
+<div class="r"><div class="n"><b>동서기전</b><small>창원시 의창구 북면 동전산단동로12번길 45</small></div><div class="t"><b>14:00</b><i>정기</i>1대</div></div>
+<div class="sg">6.8km<small>13분</small></div>
+<div class="r"><div class="n"><b>강남드림피아</b><small>창원시 의창구 읍성로127번길 11</small></div><div class="t"><b>15:00</b><i>정기</i>1대</div></div>
+<div class="sg">14.8km<small>24분</small></div>
+<div class="ep"><b>지사 복귀</b></div>
+</div></div></div>
+
+<div class="col"><div class="cap">B. 각 현장 오른쪽 아래에<small>줄 수는 그대로 · 시간 밑에 「앞에서 ○km」<br>마지막에 복귀 거리 한 줄</small></div>
+<div class="ph">
+<div class="h"><b>30 월</b><span>10조 · 4현장 6대 · 43.5km</span></div>
+<div class="cw"><span>주검: <b>승돌이</b> · 보조: <b>윤서준</b></span><em>✎ 고치기</em></div>
+<div class="box">
+<div class="r"><div class="n"><b>춘광2차아파트</b><small>창원시 의창구 북면 신촌본포로 12-13</small></div><div><div class="t"><b>10:00</b><i>정기</i>3대</div><span class="km">지사→14.2km <small>22분</small></span></div></div>
+<div class="r"><div class="n"><b>하천초등학교</b><small>창원시 의창구 북면 하천로 145</small></div><div><div class="t"><b>13:00</b><i>정기</i>1대</div><span class="km">3.1km <small>6분</small></span></div></div>
+<div class="r"><div class="n"><b>동서기전</b><small>창원시 의창구 북면 동전산단동로12번길 45</small></div><div><div class="t"><b>14:00</b><i>정기</i>1대</div><span class="km">4.6km <small>9분</small></span></div></div>
+<div class="r"><div class="n"><b>강남드림피아</b><small>창원시 의창구 읍성로127번길 11</small></div><div><div class="t"><b>15:00</b><i>정기</i>1대</div><span class="km">6.8km <small>13분</small></span></div></div>
+<div class="bk"><span>지사 복귀</span><b>14.8km <small style="color:#9aa3ae">24분</small></b></div>
+</div></div></div>
+
+</div></body></html>
