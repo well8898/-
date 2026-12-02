@@ -9,7 +9,7 @@ const authOn = () => !!(env('SMTP_USER') && env('SMTP_PASS'));
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const pepper = () => env('AUTH_SECRET') || env('SMTP_PASS');
 // 인증 없이 부를 수 있는 기능
-const OPEN = new Set(['getConfig', 'latestVer', 'authStart', 'authVerify', 'authCheck']);
+const OPEN = new Set(['getConfig', 'latestVer', 'authStart', 'authVerify', 'authCheck', 'usageStats']); // usageStats 는 담당자 비밀번호로 막음
 const OK_TOK = new Map(); // 확인한 열쇠 (서버가 켜져 있는 동안만)
 
 async function checkToken(t) {
