@@ -15,7 +15,7 @@
 const CACHE_SEC = 21600; // 6시간
 const LONG_SEC = 100 * 86400; // 구간 거리·현장 위치: 여비입력(지난달)에서 다시 쓰도록 오래 보관
 const REGION_KM = 50; // 지사에서 이 거리(km) 밖의 검색 결과는 버림
-const SERVER_VER = 'v3.7';
+const SERVER_VER = 'v3.8';
 const PAGE_VER = '3.45'; // index.html 의 PAGE_VER 와 같게 — 다르면 화면에 「새로고침」 안내 // 화면 아래에 표시 — 배포가 최신인지 확인용
 const RAW = 'https://raw.githubusercontent.com/well8898/-/my-schedule/my-schedule/data/';
 const ELV_URL = RAW + 'elv/'; // 건물별 승강기 고유번호
@@ -362,7 +362,7 @@ function dayView_(data, main, today, now) {
   const lines = main.stops.map((s, i) => {
     const nav = s.lat ? navLinks_(s.addr ? s.addr.replace(/\([^)]*\)/g, ' ').trim() : s.name, s.lat, s.lng) : null;
     return {
-      no: i + 1, time: s.time || '', name: s.name, area: s.area || '', addr: s.addr || '',
+      no: i + 1, time: s.time || '', name: s.name, area: s.area || '', addr: s.addr || '', unsure: !!s.unsure,
       kind: kindNm[s.kind] || s.kind || '', units: s.units == null ? '' : s.units, nav: nav,
       km: main.legs ? main.legs[i] : null, leg: legText_(main.legs ? main.legs[i] : null, i, data.origin)
         // 마지막 현장: 지사로 돌아가는 거리도
@@ -390,7 +390,8 @@ function dayView_(data, main, today, now) {
     // 위젯 칸용: h 시간, n 현장명, s 동·종류·대수, d 지난 현장이면 1 (흐리게 표시용)
     per['h' + (i + 1)] = l ? l.time : '';
     per['n' + (i + 1)] = l ? l.name : '';
-    per['s' + (i + 1)] = l ? [l.leg, l.area, (l.kind + ' ' + l.units).trim()].filter(Boolean).join(' · ') : '';
+    // 주소가 확실하지 않은 현장: 위젯에도 「주소 확인」 (눌러서 앱에서 맞는 곳 고르기)
+    per['s' + (i + 1)] = l ? [l.unsure ? '⚠ 주소 확인 필요' : '', l.leg, l.area, (l.kind + ' ' + l.units).trim()].filter(Boolean).join(' · ') : '';
     per['d' + (i + 1)] = l && when === '오늘' && l.time && l.time < nowHm ? '1' : '0';
     const q = l ? encodeURIComponent(((l.area || '') + ' ' + l.name).trim()) : '';
     per['k' + (i + 1)] = l ? (l.nav ? l.nav.kakao : 'https://map.kakao.com/?eName=' + q) : '';
@@ -1286,6 +1287,7 @@ async function myWeek(branch, name, ctx) {
 const W_KEY_RE = /^[a-z0-9]{12,32}$/;
 
 // 위젯에 보여 줄 날의 현장 좌표·구간 거리가 없으면 찾아서 저장 (처음 한 번만)
+const fixesHas_ = (s, all, fixes) => !!fixes[all.indexOf(s)];
 async function withCoords_(key, data) {
   try {
     const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
@@ -1297,11 +1299,12 @@ async function withCoords_(key, data) {
     const fixes = await siteFixes_(all.map(s => [s.name, s.area]));
     all.forEach((s, i) => {
       const fx = s.name ? fixes[i] : null;
-      if (fx && (s.lat !== fx.lat || s.lng !== fx.lng)) { s.lat = fx.lat; s.lng = fx.lng; s.addr = fx.addr; changed = true; }
+      if (fx && (s.lat !== fx.lat || s.lng !== fx.lng || s.unsure)) { s.lat = fx.lat; s.lng = fx.lng; s.addr = fx.addr; s.unsure = false; changed = true; }
     });
     all.forEach(s => {
-      if (s.lat == null && s.name && !need.some(x => x.q === s.name + '|' + (s.area || ''))) {
-        need.push({ q: s.name + '|' + (s.area || ''), area: s.area || '', name: s.name, region: '' });
+      // 주소가 확실한지(unsure) 모르는 예전 저장분도 한 번 다시 확인 (서버 캐시라 가벼움)
+      if ((s.lat == null || (s.lat !== false && s.unsure === undefined)) && s.name && !need.some(x => x.q === s.name + '|' + (s.area || ''))) {
+        need.push({ q: s.name + '|' + (s.area || ''), area: s.area || '', name: s.name, region: '', units: s.units });
       }
     });
     let origin = data.origin || null;
@@ -1314,7 +1317,7 @@ async function withCoords_(key, data) {
       if (r.ok) {
         all.forEach(s => {
           const p = r.places[s.name + '|' + (s.area || '')];
-          if (p) { s.lat = p.lat; s.lng = p.lng; if (p.addr) s.addr = p.addr; } else if (s.lat == null) s.lat = false;
+          if (p) { if (!fixesHas_(s, all, fixes)) { s.lat = p.lat; s.lng = p.lng; if (p.addr) s.addr = p.addr; } s.unsure = !!(p.alts && !p.fixed) && !fixesHas_(s, all, fixes); } else if (s.lat == null) s.lat = false;
         });
         changed = true;
       }
