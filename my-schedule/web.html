@@ -755,6 +755,28 @@ label.ghost {
 .nofind{white-space:nowrap;font-size:11px;font-weight:600;color:var(--off);background:var(--off-soft);border-radius:5px;padding:0 5px;margin-left:4px}
 .fixaddr{font:600 12px var(--font-body);color:var(--accent);background:none;border:1px solid var(--accent);border-radius:7px;padding:2px 8px;margin-left:6px;cursor:pointer;white-space:nowrap}
 .fixaddr.soft{color:var(--muted);border-color:var(--line)}
+.v2-dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.v2-dh h2{margin:6px 0 2px}.v2-tot{font-size:19px;font-weight:800;color:var(--accent);white-space:nowrap}
+.v2-crew{display:flex;align-items:center;gap:8px;margin-top:8px}.v2-crew .crew{flex:1;margin:0;display:flex!important;flex-wrap:wrap;gap:6px}.v2-crew .crew>div{flex:none!important;width:auto!important;min-width:0}.v2-crew .crew b{white-space:nowrap;overflow:visible;text-overflow:clip}.v2-crew .wk-ed{flex:none;margin-left:auto}
+.tl.v2{gap:0}.tl.v2 .tl-item{margin-top:10px}.tl.v2 .v2-seg{margin-bottom:0}
+.v2-ep{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px;font-weight:800}
+.v2-ep i{width:24px;height:24px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11.5px;font-style:normal;font-weight:800;flex:none}
+.v2-seg{list-style:none;display:flex;align-items:center;gap:6px;margin:8px 0 8px 10px;padding-left:10px;border-left:3px solid var(--accent-soft);font-size:13.5px;min-height:22px}
+.v2-seg b{color:var(--accent);font-weight:800}.v2-seg small{color:var(--muted);font-weight:600;font-size:12.5px}
+.tl.v2 .tl-item{display:block;padding:0}.tl.v2 .tl-item::before{display:none}
+.tl.v2 .tl-card{background:var(--bg)!important;border:1.5px solid var(--line)!important;border-radius:22px!important;padding:14px 14px 12px!important;gap:8px}
+.tl.v2 .tl-head{gap:8px}.tl.v2 .tl-head .t{font-size:16.5px;font-weight:800}
+.tl.v2 .tl-no{width:24px;height:24px;font-size:12.5px;flex:none}
+.v2-more{margin-left:auto;width:36px;height:36px;border-radius:11px;border:0;background:var(--surface);color:var(--ink);font:900 16px var(--font-body);letter-spacing:1px;cursor:pointer}
+.tl.v2 .tl-card .nm{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.3}
+.v2-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.v2-chips .kb{margin:0}
+.v2-u{font-size:12.5px;font-weight:700;background:var(--surface);border-radius:7px;padding:2px 8px;color:var(--muted)}
+.tl.v2 .addr{background:var(--surface);border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;color:var(--ink);word-break:keep-all}
+.tl.v2 .tl-card .maps{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tl.v2 .tl-card .maps.three{grid-template-columns:1fr 1fr 1fr}
+.tl.v2 .tl-card .maps a{min-height:48px;border-radius:14px;font-size:15px;font-weight:800;display:grid;place-items:center}
+.v2-acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.v2-acts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:12px 14px;cursor:pointer;font-family:var(--font-body)}
+.v2-acts b{font-size:16px}.v2-acts span{font-size:13px;color:var(--muted)}.v2-acts .r b{color:var(--off)}
 .fixaddr.rep{color:var(--off);border-color:color-mix(in srgb,var(--off) 35%,transparent)}
 .ez-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
 .ez-rep{font:700 13.5px var(--font-body);color:var(--off);background:none;border:0;padding:8px 0 0;cursor:pointer}
@@ -2344,25 +2366,27 @@ function drawPanel(dx) {
   if (d.t) {
     const b = briefText(d, name);
     const m = daySum(d);
-    h += `<section class="dz-h"><h2>${md} ${dow}요일${d.iso === todayIso ? ' · 오늘' : ''} · ${m.sites}현장 ${sumUnits(d.t.stops)}대</h2>
-      ${crewBox(d.t.members, name)}
-      <div class="ed-line"><p>${esc(d.t.team)} · ${m.kinds.map(([k, n]) => esc(k) + ' ' + n + '대').join(' · ')} · 환산 ${d.t.units}대</p>${editBtn(d)}</div></section>
+    const home = BRANCH ? BRANCH[0] : '지사';
+    h += `<section class="dz-h v2"><div class="v2-dh"><h2>${md} ${dow}${d.iso === todayIso ? ' · 오늘' : ''} · ${m.sites}현장 ${sumUnits(d.t.stops)}대</h2><b class="v2-tot" id="dtot"></b></div>
+      <div class="v2-crew">${crewBox(d.t.members, name)}${editBtn(d)}</div></section>
       ${editNote(d)}
       ${SERVER ? `<div class="kmap" id="dmap"><div class="kload"><span class="spin"></span>지도에서 현장 위치를 찾고 있어요<small>잠시만 기다려 주세요 · 보통 5~10초 걸려요</small></div></div>
-      <div class="legs" id="dlegs"><h3>이동거리 (자동차 추천경로)</h3><div class="wait"><span class="spin"></span>구간별 거리를 계산하고 있어요. 잠시만 기다려 주세요.</div></div>` : ''}
-      <ol class="tl">${d.t.stops
+      <div class="legs" id="dlegs"><div class="wait"><span class="spin"></span>구간별 거리를 계산하고 있어요. 잠시만 기다려 주세요.</div></div>` : ''}
+      ${SERVER ? `<div class="v2-ep" id="ep-s" hidden><i>지</i><b>${esc(home)} 출발</b></div><div class="v2-seg" id="seg-0" hidden></div>` : ''}
+      <ol class="tl v2">${d.t.stops
         .map(
-          (s, i) => `<li class="tl-item"><span class="tl-no">${i + 1}</span>
-        <div class="tl-card${s.ed ? ' chg' : ''}">
-          <div class="tl-head"><span class="t">${esc(s.time)}</span>${kb(s.kind)}<span class="u">${s.units != null ? s.units + '<small>대</small>' : ''}</span></div>
+          (s, i) => `<li class="tl-item"><div class="tl-card${s.ed ? ' chg' : ''}">
+          <div class="tl-head"><span class="tl-no">${i + 1}</span><span class="t">${esc(s.time)}</span>${SERVER ? `<button type="button" class="v2-more" data-more="${i}" aria-label="${esc(placeName(s.name))} 더 보기">⋯</button>` : ''}</div>
           <div class="nm">${esc(s.name)}${s.memo ? ` <span class="tag">${esc(s.memo)}</span>` : ''}</div>
+          <div class="v2-chips">${kb(s.kind)}${s.units != null ? `<span class="v2-u">${s.units}대</span>` : ''}</div>
           <div class="addr" id="addr-${i}">${s.area ? esc((REGION[s.area] || '') + ' ' + s.area) : '주소 미기재'}</div>
           <div class="elv" id="elv-${i}"></div>
           ${othersHtml(d, s)}
           <div class="maps" id="maps-${i}"><a class="bk" href="${mapUrl(s)}" target="_blank" rel="noopener">카카오</a><a class="bn" href="${naverUrl(s)}" target="_blank" rel="noopener">네이버</a></div>
-        </div></li>`
+        </div></li>${SERVER ? `<li class="v2-seg" id="seg-${i + 1}" hidden></li>` : ''}`
         )
-        .join('')}</ol>`;
+        .join('')}</ol>
+      ${SERVER ? `<div class="v2-ep" id="ep-e" hidden><i>지</i><b>${esc(home)} 복귀</b></div>` : ''}`;
   } else if (d.off)
     h += `<div class="dayhead"><h2>${dayLabel}</h2><span class="pill off">휴가</span></div><div class="empty-day"><p class="note">이날은 휴가예요${offWhy(d, name)}.</p></div>`;
   else
@@ -3051,6 +3075,8 @@ $('panel').addEventListener('click', e => {
   if (g) go(g.dataset.go);
   const fx = e.target.closest('[data-fix]');
   if (fx) fixForm(+fx.dataset.fix);
+  const mr = e.target.closest('[data-more]');
+  if (mr) return moreSheet(+mr.dataset.more);
   const rp = e.target.closest('[data-rep]');
   if (rp) { const [ri, rk] = rp.dataset.rep.split('|'); return repSheet(ri, +rk); }
   // 승강기 호기별 표 펼치기 · 건물 나머지 보기
@@ -3162,7 +3188,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.40';
+const PAGE_VER = '3.41';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
@@ -3403,16 +3429,14 @@ async function dayExtras(d) {
       // 위치를 못 찾았거나 틀린 현장은 주소를 직접 넣을 수 있음 (한 번 넣으면 모두 함께 씀)
       if (!g) {
         if (el) el.innerHTML = esc(s.area ? (REGION[s.area] || '') + ' ' + s.area : '주소 미기재') +
-          ' <span class="nofind">위치 못 찾음</span><button type="button" class="fixaddr" data-fix="' + i + '">주소 직접 넣기</button>' +
-          (API ? '<button type="button" class="fixaddr rep" data-rep="' + iso + '|' + i + '">틀림 신고</button>' : '');
+          ' <span class="nofind">위치 못 찾음</span><button type="button" class="fixaddr" data-fix="' + i + '">주소 직접 넣기</button>';
         return;
       }
       if (el)
         el.innerHTML = (g.addr ? esc(cleanAddr(g.addr)) + (g.fixed ? ' <span class="real">직접 넣은 주소</span>' : g.alts ? ' <span class="real guess">확실하지 않음</span>' : ' <span class="real">실주소</span>') +
             `<button type="button" class="cp cp-in" data-addr="${esc(cleanAddr(g.addr))}" aria-label="주소 복사">${COPY_IC}</button>`
           : esc(el.textContent.replace(/위치 고치기|위치 못 찾음|주소 직접 넣기/g, '').trim())) +
-          '<button type="button" class="fixaddr soft" data-fix="' + i + '">위치 고치기</button>' + altBtn(s) +
-          (API ? '<button type="button" class="fixaddr rep" data-rep="' + iso + '|' + i + '">틀림 신고</button>' : '');
+          altBtn(s);
       if (mp) {
         const q = g.addr
           ? encodeURIComponent(g.addr.replace(/\([^)]*\)/g, ' ').trim())
@@ -3647,50 +3671,31 @@ function drawLegs(d, pts) {
   const el = $('dlegs');
   if (!el) return;
   if (pts.length < 2) {
-    el.innerHTML =
-      '<p class="note">지도에 찍을 수 있는 현장이 없어요. 주소가 없는 현장은 지도와 거리 계산에서 빠져요.</p>';
+    el.innerHTML = '<p class="note">지도에 찍을 수 있는 현장이 없어요. 주소가 없는 현장은 지도와 거리 계산에서 빠져요.</p>';
     return;
   }
   let tot = 0,
-    totMin = 0,
     unknown = false;
-  const rows = [];
   for (let i = 0; i + 1 < pts.length; i++) {
     const lk = ll(pts[i].g) + '>' + ll(pts[i + 1].g);
     const km = LEGS[lk],
       mn = MINS[lk];
     if (km == null) unknown = true;
     else tot += km;
-    if (mn != null) totMin += mn;
-    const nm = x => (x.home ? x.name : x.nums.join('·') + '. ' + x.name);
-    rows.push(
-      `<div class="leg"><span>${esc(nm(pts[i]))} → ${esc(nm(pts[i + 1]))}</span><span class="km">${km == null ? '–' : km.toFixed(1) + 'km'}${mn != null ? `<small> · ${mn}분</small>` : ''}</span></div>`
-    );
+    // 이 구간이 끝나는 곳 바로 앞 칸에 「12.4km 18분」 (같은 건물 연속은 하나로 묶여 있음)
+    const to = pts[i + 1];
+    const sg = $('seg-' + (to.home ? d.t.stops.length : to.nums[0] - 1));
+    if (sg) {
+      sg.hidden = false;
+      sg.innerHTML = km == null ? '<b>거리 모름</b>' : `<b>${km.toFixed(1)}km</b>${mn != null ? `<small>${mn}분</small>` : ''}`;
+    }
   }
+  if (pts[0].home && $('ep-s')) $('ep-s').hidden = false;
+  if (pts[pts.length - 1].home && $('ep-e')) $('ep-e').hidden = false;
+  if ($('dtot')) $('dtot').textContent = tot.toFixed(1) + 'km' + (unknown ? '+' : '');
   const skipped = d.t.stops.filter(s => !GEO[mapQuery(s)]).length;
-  const route = pts.map(x => x.name).join(' → ');
-  el.innerHTML = `<h3>이동거리 (${esc(ROUTE_SRC || '카카오')} 자동차 추천경로)</h3>${rows.join('')}
-    <div class="leg total"><span>총 경로</span><span class="km">${tot.toFixed(1)}km${unknown ? '+' : ''}${totMin ? `<small> · 약 ${totMin}분</small>` : ''}</span></div>
-    <div class="route" id="routeText">${esc(route)} (${tot.toFixed(1)}km)</div>
-    <button class="ghost copy" type="button" id="copyRoute">경로·거리 복사</button>
-    ${skipped ? `<p class="note">위치를 모르는 ${skipped}현장은 지도와 거리 계산에서 빠졌어요.</p>` : ''}`;
-  $('copyRoute').onclick = () => {
-    const t = $('routeText').textContent;
-    const done = () => {
-      $('copyRoute').textContent = '복사했어요';
-    };
-    (navigator.clipboard
-      ? navigator.clipboard.writeText(t).then(done)
-      : Promise.reject()
-    ).catch(() => {
-      const r = document.createRange();
-      r.selectNodeContents($('routeText'));
-      const sl = getSelection();
-      sl.removeAllRanges();
-      sl.addRange(r);
-      $('copyRoute').textContent = '선택됨 · 길게 눌러 복사';
-    });
-  };
+  el.innerHTML = skipped ? `<p class="note">위치를 모르는 ${skipped}현장은 지도와 거리 계산에서 빠졌어요.</p>` : '';
+  el.hidden = !skipped;
 }
 async function drawDayMap(stops) {
   const el = $('dmap');
@@ -4108,6 +4113,33 @@ function fbSheet(kind) {
     else el.querySelector('#fbMsg').textContent = (r && r.message) || '보내지 못했어요.';
   };
   setTimeout(() => el.querySelector('#fbText').focus(), 50);
+}
+// 현장 카드 「⋯」: 위치 고치기 · 맞는 곳 고르기 · 틀림 신고
+function moreSheet(i) {
+  const d = days.find(x => x.iso === sel);
+  const s = d && d.t && d.t.stops[i];
+  if (!s) return;
+  const g = GEO[mapQuery(s)];
+  const el = document.createElement('div');
+  el.className = 'sheet-bg';
+  el.innerHTML = `<div class="sheet ed-sheet" role="dialog" aria-modal="true" aria-labelledby="moH"><h2 id="moH">${esc(placeName(s.name))}</h2>
+    <p class="ed-sub">${g && g.addr ? esc(cleanAddr(g.addr)) : '위치를 아직 못 찾았어요'}</p>
+    <div class="v2-acts">
+      <button type="button" data-m="fix"><b>위치 고치기</b><span>주소를 직접 넣어 모두에게 맞게</span></button>
+      ${g && g.alts && !g.fixed ? '<button type="button" data-m="alt"><b>맞는 곳 고르기</b><span>주소 후보 중에서 고르기</span></button>' : ''}
+      ${API ? '<button type="button" data-m="rep" class="r"><b>위치 틀림 신고</b><span>담당자에게 알려 주기</span></button>' : ''}
+    </div>
+    <div class="ed-btns" style="grid-template-columns:1fr"><button type="button" class="sh-x" data-m="x">닫기</button></div></div>`;
+  document.body.appendChild(el);
+  el.onclick = e => {
+    if (e.target === el) return el.remove();
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    el.remove();
+    if (b.dataset.m === 'fix') fixForm(i);
+    else if (b.dataset.m === 'rep') repSheet(d.iso, i);
+    else if (b.dataset.m === 'alt') pickAlt(mapQuery(s));
+  };
 }
 // 현장 주소가 이상할 때: 고르고 「신고하기」 두 번이면 끝
 const REP_WHY = ['다른 건물이 나와요', '주소는 맞는데 지도 핀이 엉뚱해요', '주소가 안 나와요'];
