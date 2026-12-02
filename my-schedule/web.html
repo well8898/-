@@ -1130,9 +1130,6 @@ body.tab-trv main{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .tsum span{font-size:14px;font-weight:600;color:var(--muted)}
 .tsum b{font-size:34px;font-weight:800;letter-spacing:-.8px;line-height:1.15}.tsum b small{font-size:18px;font-weight:700;margin-left:2px}
 .tsum em{font-style:normal;font-size:14.5px;font-weight:600;color:var(--muted)}
-.tsum em.tsub{font-size:13.5px;font-weight:500;margin-top:4px}
-.dy.sub .dh strong{color:var(--muted);text-decoration:line-through;font-weight:700}
-.dh em .xs{font-style:normal;font-size:12px;font-weight:800;color:var(--muted);background:var(--bg);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .trv-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .trv-all,.trv-up{min-height:52px;border-radius:14px;font:800 15.5px var(--font-body);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 8px;text-align:center}
 .trv-all{border:0;background:var(--ink);color:var(--bg)}.trv-all:disabled{opacity:.4}
@@ -2805,7 +2802,6 @@ function trvDayText(x, withAddr) {
   const dow = DOW[new Date(x.iso + 'T00:00:00').getDay()];
   let head = m + '/' + dd + '(' + dow + ')';
   if (x.off) return head + ' 휴가';
-  if (!trvMain(x)) head += ' [보조·합계 제외]';
   const L = trvLegs(x);
   const home = BRANCH ? BRANCH[0] : '지사';
   const names = [home, ...x.stops.map(s => placeName(s.name)), home];
@@ -2817,9 +2813,6 @@ function trvDayText(x, withAddr) {
   lines.push('→ ' + home + (L.back ? ' ' + L.back.km.toFixed(1) + 'km' : ''));
   return lines.join('\n');
 }
-// 내가 그날 주검(조 맨 앞 사람)인가 — 보조로 간 날은 여비 합계에서 뺌 (혼자 간 날은 주검)
-const nk = s => bare(String(s || '')).replace(/\s/g, '');
-const trvMain = x => { const m = (x.members || []).map(nk).filter(Boolean); return !m.length || m[0] === nk(curName()); };
 // 여비입력 날짜 카드: 「주검 김민준 나 · 보조 윤서준」 (앞 사람 주검, 뒤 사람 보조)
 function trvCrew(members) {
   const n = (members || []).map(bare).filter(Boolean);
@@ -2855,15 +2848,11 @@ function drawTrv() {
     return;
   }
   const work = T.days.filter(x => !x.off);
-  const sites = work.reduce((a, x) => a + places(x.stops).length, 0);
-  let tot = 0, unk = false, subTot = 0;
-  const mainDays = work.filter(trvMain), subDays = work.filter(x => !trvMain(x));
-  mainDays.forEach(x => { const L = trvLegs(x); tot += L.tot; if (L.unk || !L.tot) unk = true; });
-  subDays.forEach(x => { subTot += trvLegs(x).tot; });
+  let unk = false;
+  work.forEach(x => { const L = trvLegs(x); if (L.unk || !L.tot) unk = true; });
   const home = BRANCH ? BRANCH[0] : '지사';
   const ba = BRANCH && BRANCH[1] ? BRANCH[1] : '';
-  h += `<div class="tsum"><span>${mon(trvYm)} 총 이동거리 (주검한 날만)</span><b>${!mainDays.length ? '0' : T.ready ? tot.toFixed(1) + (unk ? '+' : '') : '…'}<small>km</small></b><em>주검 ${mainDays.length}일${subDays.length ? ' · 보조 ' + subDays.length + '일' : ''} · ${sites}현장${T.days.length > work.length ? ' · 휴가 ' + (T.days.length - work.length) + '일' : ''}${T.ready ? '' : ' · 거리 계산 중'}</em>${subDays.length && T.ready ? `<em class="tsub">보조로 간 ${subDays.length}일 ${subTot.toFixed(1)}km는 합계에서 뺐어요</em>` : ''}</div>
-    ${T.ready && unk && work.length ? `<button type="button" class="trv-re" id="trvRe2">거리를 못 구한 날이 있어요 · 다시 계산</button>` : ''}
+  h += `${T.ready && unk && work.length ? `<button type="button" class="trv-re" id="trvRe2">거리를 못 구한 날이 있어요 · 다시 계산</button>` : ''}
     <div class="trv-act"><button type="button" class="trv-all" id="trvAll"${T.days.length ? '' : ' disabled'}>${COPY_IC}${mon(trvYm)} 전체 복사</button><label class="trv-up" for="pastFile" role="button" tabindex="0">${UP_IC}지난 일정표 <br class="br">올리기</label></div>
     ${ba ? `<div class="trv-home"><i class="pin base">지</i><div><b>출발·복귀 ${esc(home)}</b><span>${esc(ba)}</span></div><button type="button" class="cpt" data-addr="${esc(ba)}" aria-label="지사 주소 복사">${COPY_IC}복사</button></div>` : ''}`;
   if (!T.days.length) h += `<p class="trv-msg">${mon(trvYm)}에 기록된 일정이 없어요.<br><small>「지난 일정표 올리기」로 그 달 일정표 파일을 올리면 채워져요. 여러 개를 한 번에 골라도 돼요.</small></p>`;
@@ -2877,8 +2866,7 @@ function drawTrv() {
     const L = trvLegs(x);
     const km = v => (!v ? '–' : v.same ? '같은 곳' : v.km.toFixed(1) + 'km');
     const mn = v => (v && !v.same && v.mn != null ? v.mn + '분' : '');
-    const sub = !trvMain(x);
-    h += `<section class="dy${sub ? ' sub' : ''}"><div class="dh"><b>${dd}<span>(${dow})</span></b><em>${places(x.stops).length}현장 ${sumUnits(x.stops)}대${sub ? ' <i class="xs">합계 제외</i>' : ''}</em><strong>${L.tot ? L.tot.toFixed(1) + 'km' + (L.unk ? '+' : '') : T.ready ? '–' : '…'}</strong><button type="button" class="cpt" data-cday="${k}" aria-label="${dd}일 경로 복사">${COPY_IC}복사</button></div>${trvCrew(x.members)}<ul>`;
+    h += `<section class="dy"><div class="dh"><b>${dd}<span>(${dow})</span></b><em>${places(x.stops).length}현장 ${sumUnits(x.stops)}대</em><strong>${L.tot ? L.tot.toFixed(1) + 'km' + (L.unk ? '+' : '') : T.ready ? '–' : '…'}</strong><button type="button" class="cpt" data-cday="${k}" aria-label="${dd}일 경로 복사">${COPY_IC}복사</button></div>${trvCrew(x.members)}<ul>`;
     x.stops.forEach((s, i) => {
       const a = cleanAddr((GEO[mapQuery(s)] || {}).addr);
       h += `<li><i class="pin">${i + 1}</i><div class="sn">${esc(placeName(s.name))}${kb(s.kind)}</div><span class="lk">${km(L.out[i])}<small>${mn(L.out[i])}</small></span>
@@ -2891,7 +2879,6 @@ function drawTrv() {
   if ($('trvAll'))
     $('trvAll').onclick = () => {
       const lines = T.days.map(x => trvDayText(x, false));
-      lines.push('합계 ' + tot.toFixed(1) + 'km (주검 ' + mainDays.length + '일' + (subDays.length ? ' · 보조 ' + subDays.length + '일 ' + subTot.toFixed(1) + 'km 제외' : '') + ')');
       copyText(lines.join('\n'), mon(trvYm) + ' 전체를 복사했어요');
     };
   if ($('trvRe2'))
@@ -3156,7 +3143,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.37';
+const PAGE_VER = '3.38';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
