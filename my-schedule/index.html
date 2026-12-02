@@ -1081,7 +1081,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .wd-box{background:var(--surface);border-radius:18px;padding:2px 14px;margin-top:8px}
 .wd-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}.wd-r+.wd-r{border-top:1px solid var(--line)}
 .wd-n{min-width:0}.wd-n b{display:block;font-size:16px;font-weight:800;word-break:keep-all}.wd-n small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;word-break:keep-all;line-height:1.4}
-.wd-t{display:flex;align-items:center;gap:6px;flex:none;font-size:13px;color:var(--muted);font-weight:600}.wd-t b{font-size:15.5px;font-weight:800;color:var(--ink)}.wd-t .kb{margin:0}
+.wd-rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.wd-km{font-size:12.5px;font-weight:800;color:var(--accent);white-space:nowrap}.wd-km small{font-size:11.5px;font-weight:600;color:var(--muted)}.wd-km.same{color:var(--muted);font-weight:600}
+.wd-bk{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--muted)}.wd-bk b{color:var(--accent);font-weight:800}.wd-bk small{color:var(--muted);font-weight:600;font-size:12px}
+.wd-t{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;font-size:13px;color:var(--muted);font-weight:600}.wd-t b{font-size:15.5px;font-weight:800;color:var(--ink)}.wd-t .kb{margin:0}
 .wd-same{margin:6px 0 0;background:var(--amber-soft,#fff4d6);color:var(--amber,#7a5300);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600}
 .wd .note{margin:6px 0 0}
 .wd-h b{font-size:17px}
@@ -2300,6 +2303,9 @@ function render() {
   syncTabs();
   drawPanel();
 }
+// 이번 주: 현장마다 시간 밑에 앞 지점에서 온 거리 (첫 현장은 「지사→」)
+const wkLeg = (x, i) =>
+  !x ? '' : x.same ? '<span class="wd-km same">같은 곳</span>' : `<span class="wd-km">${i === 0 ? '지사→' : ''}${x.km.toFixed(1)}km${x.mn != null ? ` <small>${x.mn}분</small>` : ''}</span>`;
 function drawWeek() {
   syncWk();
   const wds = wkDays().length ? wkDays() : days;
@@ -2318,10 +2324,10 @@ function drawWeek() {
     if (d.t)
       h += `<div class="wd-box">${d.t.stops
         .map(
-          s =>
-            `<div class="wd-r"><div class="wd-n"><b>${esc(placeName(s.name))}</b>${(a => (a ? `<small>${esc(a)}</small>` : s.area ? `<small>${esc(s.area)}</small>` : ''))(cleanAddr((GEO[mapQuery(s)] || {}).addr))}</div><div class="wd-t"><b>${esc(s.time || '')}</b>${kb(s.kind)}<span>${s.units != null ? s.units + '대' : ''}</span></div></div>`
+          (s, i) =>
+            `<div class="wd-r"><div class="wd-n"><b>${esc(placeName(s.name))}</b>${(a => (a ? `<small>${esc(a)}</small>` : s.area ? `<small>${esc(s.area)}</small>` : ''))(cleanAddr((GEO[mapQuery(s)] || {}).addr))}</div><div class="wd-rt"><div class="wd-t"><b>${esc(s.time || '')}</b>${kb(s.kind)}<span>${s.units != null ? s.units + '대' : ''}</span></div>${wkLeg(km && km.out[i], i)}</div></div>`
         )
-        .join('')}</div>${d.t.stops.filter(s => othersTxt(d, s)).map(s => `<p class="wd-same">같은 현장 · ${esc(placeName(s.name))}: ${esc(othersTxt(d, s))}</p>`).join('')}`;
+        .join('')}${km && km.back ? `<div class="wd-bk"><span>지사 복귀</span><b>${km.back.km.toFixed(1)}km${km.back.mn != null ? ` <small>${km.back.mn}분</small>` : ''}</b></div>` : ''}</div>${d.t.stops.filter(s => othersTxt(d, s)).map(s => `<p class="wd-same">같은 현장 · ${esc(placeName(s.name))}: ${esc(othersTxt(d, s))}</p>`).join('')}`;
     if (d.sup.length) h += `<p class="note">비고: ${esc(d.sup.join(' / '))}</p>`;
     h += '</section>';
   });
@@ -3193,7 +3199,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.45';
+const PAGE_VER = '3.46';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
