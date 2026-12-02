@@ -1,0 +1,158 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>오늘 화면 시안 · 큰 앱들의 원칙</title>
+<style>
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_regular.otf");font-weight:400 500}
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_bold.otf");font-weight:600 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfd3d8}
+body{font-family:P,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.board{display:flex;gap:30px;padding:30px;align-items:flex-start;width:max-content}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;width:360px}
+.cap{font:800 18px P;color:#1d232b;text-align:center}
+.cap small{display:block;font:500 13.5px/1.5 P;color:#4b5562;margin-top:3px}
+.phone{width:360px;height:760px;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 44px rgba(20,26,34,.2)}
+.sb{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px P;position:relative;z-index:3}
+.body{flex:1;overflow:hidden;padding:0 20px;position:relative}
+.tb{flex:none;height:64px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font:600 12px P;position:relative;z-index:3}
+.tm{background:#3d5afe;color:#fff}.kk{background:#fee500;color:#191919}.nv{background:#03c75a;color:#fff}
+
+/* 1. 하나만 크게 (토스식 원칙) */
+.T{background:#fff;color:#191f28}
+.T .top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;font:600 14px P;color:#6b7684}
+.T h1{font:800 26px/1.35 P;letter-spacing:-.6px;margin:22px 0 6px}
+.T h1 em{font-style:normal;color:#1b64da}
+.T .s{font:500 15px P;color:#6b7684}
+.T .hero{margin:22px 0 10px;background:#f2f4f6;border-radius:24px;padding:20px}
+.T .hero .l{font:700 14px P;color:#1b64da}
+.T .hero .n{font:800 28px/1.25 P;letter-spacing:-.7px;margin-top:6px}
+.T .hero .a{font:500 15px P;color:#4e5968;margin-top:6px}
+.T .hero .btn{margin-top:16px;height:56px;border-radius:16px;background:#1b64da;color:#fff;display:grid;place-items:center;font:700 17px P}
+.T .hero .alt{display:flex;justify-content:center;gap:18px;margin-top:12px;font:600 14px P;color:#4e5968}
+.T .list{margin-top:8px}
+.T .it{display:flex;align-items:center;gap:14px;padding:14px 0}
+.T .it i{width:40px;height:40px;border-radius:50%;background:#f2f4f6;display:grid;place-items:center;font:800 16px P;font-style:normal;color:#6b7684}
+.T .it div{flex:1}.T .it b{display:block;font:700 17px P}.T .it span{font:500 14px P;color:#6b7684}
+.T .it em{font-style:normal;font:700 15px P;color:#4e5968}
+.T .tb{color:#b0b8c1}.T .tb .on{color:#191f28}
+
+/* 2. 지도·경로 중심 (모빌리티 앱식 원칙) */
+.M{background:#eef1ec;color:#15191e}
+.M .map{position:absolute;left:0;right:0;top:0;height:430px}
+.M .chip{position:absolute;top:44px;left:16px;right:16px;z-index:2;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;justify-content:space-between;font:700 15px P}
+.M .chip span{color:#5b6470;font-weight:600}
+.M .sheet{position:absolute;left:0;right:0;bottom:64px;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px 16px;box-shadow:0 -6px 20px rgba(0,0,0,.1);z-index:2}
+.M .grab{width:38px;height:5px;border-radius:3px;background:#dde1e6;margin:0 auto 12px}
+.M .ft{display:grid;grid-template-columns:14px 1fr auto;gap:4px 12px;align-items:center}
+.M .dot{width:12px;height:12px;border-radius:50%;border:3px solid #15191e}.M .dot.to{background:#0e9f6e;border-color:#0e9f6e}
+.M .vl{width:2px;height:22px;background:#dde1e6;margin-left:5px}
+.M .ft b{font:700 16px P}.M .ft small{font:500 13px P;color:#5b6470}
+.M .ft em{font-style:normal;font:800 15px P;color:#0e9f6e}
+.M .go{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px;margin-top:14px}
+.M .go span{height:52px;border-radius:14px;display:grid;place-items:center;font:800 16px P}
+.M .go .main{background:#15191e;color:#fff}
+.M .nx{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #eef0f2;font:600 14px P;color:#5b6470}
+.M .nx b{color:#15191e}
+.M .tb{background:#fff;color:#a0a8b2;border-top:1px solid #eef0f2}.M .tb .on{color:#15191e;font-weight:800}
+
+/* 3. 둥근 카드·친근함 (생활 앱식 원칙) */
+.R{background:#f6f3ff;color:#231f33}
+.R .hd{display:flex;align-items:center;gap:12px;padding:12px 0 4px}
+.R .av{width:46px;height:46px;border-radius:16px;background:#ffd8c2;display:grid;place-items:center;font:800 18px P;color:#a24a1d}
+.R .hd b{display:block;font:800 20px P}.R .hd span{font:600 14px P;color:#6d6787}
+.R .wk{display:flex;gap:6px;margin:16px 0}
+.R .wk span{flex:1;height:58px;border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 12px P;color:#8a84a3}
+.R .wk span b{font:800 18px P;color:#231f33}
+.R .wk span.on{background:#6c4cf5;color:#d9d0ff}.R .wk span.on b{color:#fff}
+.R .crew{display:flex;gap:8px;margin-bottom:12px}
+.R .crew span{padding:8px 14px;border-radius:999px;background:#fff;font:700 14px P}.R .crew span.me{background:#231f33;color:#fff}
+.R .cd{background:#fff;border-radius:26px;padding:16px;margin-bottom:10px;display:grid;grid-template-columns:54px 1fr;gap:12px}
+.R .ic{width:54px;height:54px;border-radius:18px;display:grid;place-items:center}
+.R .ic.a{background:#e6deff}.R .ic.b{background:#ffe7d6}
+.R .cd .t{font:700 13px P;color:#6d6787}.R .cd .n{font:800 19px P;margin-top:1px}.R .cd .a{font:500 13px P;color:#6d6787;margin-top:2px}
+.R .go{display:flex;gap:6px;margin-top:10px}.R .go span{flex:1;height:36px;border-radius:999px;display:grid;place-items:center;font:800 13px P}
+.R .km{background:#fff;border-radius:20px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font:700 14px P;color:#6d6787}
+.R .km b{font:800 20px P;color:#6c4cf5}
+.R .tb{background:#fff;color:#aaa4c2;border-radius:24px 24px 0 0}.R .tb .on{color:#6c4cf5;font-weight:800}
+
+/* 4. 묶음 목록 (기본 앱식 원칙) */
+.I{background:#f2f2f7;color:#000}
+.I .lt{font:800 32px P;letter-spacing:-.8px;margin:10px 0 2px}
+.I .st{font:500 15px P;color:#6e6e73;margin-bottom:14px}
+.I .gh{font:600 13px P;color:#6e6e73;margin:14px 0 6px 14px}
+.I .grp{background:#fff;border-radius:14px;overflow:hidden}
+.I .r{display:flex;align-items:center;gap:12px;padding:11px 14px;position:relative}
+.I .r+.r::before{content:"";position:absolute;top:0;left:54px;right:0;height:1px;background:#e5e5ea}
+.I .r.nb+.r::before{left:14px}
+.I .r i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 14px P;font-style:normal;color:#fff;flex:none}
+.I .r div{flex:1}.I .r b{display:block;font:600 16px P}.I .r span{font:500 13px P;color:#6e6e73}
+.I .r em{font-style:normal;font:500 15px P;color:#6e6e73}
+.I .r .ch{color:#c7c7cc;font:600 18px P}
+.I .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.I .seg3 span{height:44px;border-radius:12px;display:grid;place-items:center;font:700 15px P}
+.I .tb{background:rgba(250,250,252,.95);border-top:1px solid #d8d8dc;color:#8e8e93}.I .tb .on{color:#0a6cff}
+</style></head><body><div class="board">
+
+<!-- 1 -->
+<div class="col"><div class="cap">1. 하나만 크게<small>토스식 원칙 · 지금 할 일 하나를 크게, 버튼도 하나만 크게<br>넉넉한 여백, 말하듯 쓴 문장 · 지금 화면과 가장 가까움</small></div>
+<div class="phone T"><div class="sb"><span>09:12</span><span>5G</span></div><div class="body">
+<div class="top"><span>경남동부지사</span><span>11/25 수</span></div>
+<h1>승돌이 님, 오늘은<br><em>2현장 3대</em>예요</h1>
+<p class="s">주검 승돌이 · 보조 윤서준 · 총 28.3km</p>
+<div class="hero"><div class="l">다음 현장 · 09:30</div><div class="n">오주하이츠</div><div class="a">창녕군 창녕읍 말흘5길 63 · 정기 1대</div>
+<div class="btn">티맵으로 길안내 · 9.8km</div><div class="alt"><span>카카오맵</span><span>네이버지도</span><span>주소 복사</span></div></div>
+<div class="list">
+<div class="it"><i>2</i><div><b>대방빌딩</b><span>13:30 · 정기 2대</span></div><em>12.4km</em></div>
+<div class="it"><i>지</i><div><b>지사 복귀</b><span>경남동부지사</span></div><em>6.1km</em></div>
+</div>
+</div><div class="tb"><span class="on">오늘</span><span>이번 주</span><span>여비입력</span><span>내 정보</span></div></div></div>
+
+<!-- 2 -->
+<div class="col"><div class="cap">2. 지도·경로 중심<small>모빌리티 앱식 원칙 · 위는 오늘 경로 그림, 아래 카드에 출발→도착<br>지도 대신 경로선만 그려 지도 사용료 부담 없음</small></div>
+<div class="phone M"><div class="sb"><span>09:12</span><span>5G</span></div>
+<svg class="map" viewBox="0 0 360 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="360" height="430" fill="#e8ece4"/>
+<g stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 300 C 80 280, 140 330, 370 250"/><path d="M60 -10 L 110 440"/><path d="M-10 150 L 370 190"/><path d="M250 -10 C 230 120, 300 260, 260 440"/></g>
+<g fill="#d7e3cf"><rect x="150" y="210" width="70" height="50" rx="8"/><rect x="20" y="60" width="60" height="40" rx="8"/><rect x="280" y="300" width="70" height="60" rx="8"/></g>
+<path d="M90 330 C 120 260, 170 230, 200 170 S 270 120, 290 110" stroke="#0e9f6e" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M290 110 C 300 170, 220 260, 90 330" stroke="#15191e" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+<g><circle cx="90" cy="330" r="14" fill="#15191e"/><text x="90" y="335" text-anchor="middle" font-family="P" font-weight="800" font-size="13" fill="#fff">지</text></g>
+<g><circle cx="200" cy="170" r="16" fill="#0e9f6e" stroke="#fff" stroke-width="4"/><text x="200" y="175" text-anchor="middle" font-family="P" font-weight="800" font-size="14" fill="#fff">1</text></g>
+<g><circle cx="290" cy="110" r="14" fill="#fff" stroke="#15191e" stroke-width="3"/><text x="290" y="115" text-anchor="middle" font-family="P" font-weight="800" font-size="13" fill="#15191e">2</text></g>
+</svg>
+<div class="chip">11/25 수 · 2현장 3대<span>총 28.3km</span></div>
+<div class="sheet"><div class="grab"></div>
+<div class="ft"><i class="dot"></i><b>경남동부지사</b><small>08:50</small><i class="vl"></i><span></span><em>9.8km · 20분</em><i class="dot to"></i><b>오주하이츠 <small>정기 1대</small></b><small>09:30</small></div>
+<div class="go"><span class="main">티맵 길안내</span><span class="kk">카카오</span><span class="nv">네이버</span></div>
+<div class="nx"><span>다음 <b>대방빌딩</b> 13:30</span><span>12.4km ›</span></div>
+</div>
+<div class="body"></div><div class="tb"><span class="on">오늘</span><span>이번 주</span><span>여비입력</span><span>내 정보</span></div></div></div>
+
+<!-- 3 -->
+<div class="col"><div class="cap">3. 둥근 카드·친근함<small>생활 앱식 원칙 · 큼직한 둥근 카드와 아이콘, 부드러운 색<br>요일 칸을 위에 두어 다른 날도 바로 넘겨 봄</small></div>
+<div class="phone R"><div class="sb"><span>09:12</span><span>5G</span></div><div class="body">
+<div class="hd"><div class="av">승</div><div><b>승돌이 님</b><span>경남동부지사 · 주검</span></div></div>
+<div class="wk"><span>월<b>23</b></span><span>화<b>24</b></span><span class="on">수<b>25</b></span><span>목<b>26</b></span><span>금<b>27</b></span></div>
+<div class="crew"><span class="me">주검 승돌이</span><span>보조 윤서준</span></div>
+<div class="cd"><div class="ic a"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6c4cf5" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18M9 9l-1.5 2h3zM15 13l1.5-2h-3z" fill="#6c4cf5"/></svg></div><div><div class="t">09:30 · 정기 1대</div><div class="n">오주하이츠</div><div class="a">창녕군 창녕읍 말흘5길 63</div><div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div></div>
+<div class="cd"><div class="ic b"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d0692c" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18M9 9l-1.5 2h3zM15 13l1.5-2h-3z" fill="#d0692c"/></svg></div><div><div class="t">13:30 · 정기 2대</div><div class="n">대방빌딩</div><div class="a">창원시 성산구 가양로136번길 24</div></div></div>
+<div class="km"><span>오늘 이동 (지사 출발·복귀)</span><b>28.3km</b></div>
+</div><div class="tb"><span class="on">오늘</span><span>이번 주</span><span>여비입력</span><span>내 정보</span></div></div></div>
+
+<!-- 4 -->
+<div class="col"><div class="cap">4. 묶음 목록<small>기본 앱식 원칙 · 큰 제목, 회색 바탕 위 흰 묶음 칸<br>설정 화면처럼 정돈됨 · 정보가 많아도 깔끔</small></div>
+<div class="phone I"><div class="sb"><span>09:12</span><span>5G</span></div><div class="body">
+<div class="lt">오늘</div><div class="st">11/25 수요일 · 경남동부지사</div>
+<div class="grp"><div class="r nb"><div><b>주검 승돌이 · 보조 윤서준</b><span>2현장 · 3대 · 총 28.3km</span></div><em>✎</em></div></div>
+<div class="gh">현장 1 · 09:30</div>
+<div class="grp">
+<div class="r"><i style="background:#0a6cff">1</i><div><b>오주하이츠</b><span>정기 · 1대 · 지사에서 9.8km</span></div><span class="ch">›</span></div>
+<div class="r"><i style="background:#8e8e93">⌖</i><div><b>창녕군 창녕읍 말흘5길 63</b><span>눌러서 복사</span></div></div>
+</div>
+<div class="seg3"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div>
+<div class="gh">현장 2 · 13:30</div>
+<div class="grp">
+<div class="r"><i style="background:#34c759">2</i><div><b>대방빌딩</b><span>정기 · 2대 · 12.4km</span></div><span class="ch">›</span></div>
+<div class="r"><i style="background:#1c1c1e">지</i><div><b>지사 복귀</b><span>6.1km · 12분</span></div></div>
+</div>
+</div><div class="tb"><span class="on">오늘</span><span>이번 주</span><span>여비입력</span><span>내 정보</span></div></div></div>
+
+</div></body></html>
