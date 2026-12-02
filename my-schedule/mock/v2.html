@@ -1,0 +1,173 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>오늘 현장 v2 설계</title>
+<style>
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_regular.otf");font-weight:400 500}
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_bold.otf");font-weight:600 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#d5d9de}
+body{font-family:P,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#17191c}
+:root{--b:#1b64da;--bs:#eaf1fd;--g:#f3f4f6;--m:#6b7380;--l:#e6e8eb;--ok:#0e9f6e}
+.board{display:flex;gap:26px;padding:30px;align-items:flex-start;width:max-content}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;width:340px}
+.cap{font:800 17px P;color:#1d232b;text-align:center}.cap small{display:block;font:500 13px/1.5 P;color:#4b5562;margin-top:3px}
+.phone{width:340px;height:720px;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 18px 40px rgba(20,26,34,.18)}
+.sb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:600 12.5px P}
+.bd{flex:1;overflow:hidden;padding:0 20px;position:relative}
+.tb{flex:none;height:62px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center;font:600 12px P;color:#a3aab4;border-top:1px solid var(--l)}
+.tb span{display:flex;flex-direction:column;align-items:center;gap:3px}.tb i{width:22px;height:22px;border-radius:7px;background:#e6e8eb}.tb .on{color:#17191c;font-weight:800}.tb .on i{background:#17191c}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0}
+.top .d{font:700 14px P;color:var(--m)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--g);display:grid;place-items:center;font:800 14px P;position:relative}
+.av b{position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#f04452;border:2px solid #fff}
+h1{font:800 25px/1.35 P;letter-spacing:-.6px;margin:16px 0 4px}h1 em{font-style:normal;color:var(--b)}
+.s{font:500 14.5px P;color:var(--m)}
+.with{display:flex;align-items:center;gap:8px;margin-top:10px;font:600 14px P;color:var(--m)}
+.with span{background:var(--g);border-radius:8px;padding:4px 9px;color:#17191c;font-weight:700}
+/* 다음 현장 큰 카드 */
+.hero{margin-top:18px;background:var(--g);border-radius:24px;padding:18px}
+.hero .l{display:flex;justify-content:space-between;font:700 13.5px P;color:var(--b)}.hero .l span{color:var(--m);font-weight:600}
+.hero .n{font:800 26px/1.25 P;letter-spacing:-.6px;margin-top:6px}
+.hero .k{display:flex;gap:6px;margin-top:8px}.hero .k span{font:700 12.5px P;background:#fff;border-radius:7px;padding:3px 8px;color:#4b5260}
+.hero .a{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font:500 14px P;color:#4b5260}
+.hero .a b{font:700 12.5px P;color:#17191c;background:#fff;border-radius:8px;padding:5px 9px;flex:none}
+.cta{margin-top:14px;height:56px;border-radius:16px;background:var(--b);color:#fff;display:grid;place-items:center;font:800 17px P}
+.alt{display:flex;justify-content:center;gap:22px;margin-top:12px;font:700 14px P;color:#4b5260}
+/* 오늘 줄 */
+.rw{margin-top:18px}
+.rw h3{display:flex;justify-content:space-between;font:800 16px P;margin-bottom:6px}.rw h3 span{font:700 14px P;color:var(--m)}
+.it{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:10px 0;position:relative}
+.it i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 12.5px P;font-style:normal;background:var(--g);color:var(--m);position:relative;z-index:1}
+.it.done i{background:var(--ok);color:#fff}.it.now i{background:var(--b);color:#fff}
+.it b{font:700 16px P}.it small{display:block;font:500 13px P;color:var(--m)}
+.it em{font-style:normal;font:700 14px P;color:var(--m)}
+.it.done b,.it.done small{color:#a3aab4}.it.done b{text-decoration:line-through}
+.it:not(:last-child)::after{content:"";position:absolute;left:12px;top:36px;bottom:-10px;width:2px;background:var(--l)}
+.seg{font:700 12px P;color:var(--b);margin:-2px 0 -2px 38px}
+/* 이동 중 */
+.prog{display:flex;gap:4px;margin:14px 0 0}.prog i{flex:1;height:6px;border-radius:3px;background:var(--l)}.prog i.d{background:var(--ok)}.prog i.n{background:var(--b)}
+.donebar{margin-top:12px;display:flex;align-items:center;gap:10px;background:#e8f7f0;border-radius:14px;padding:11px 14px;font:700 14px P;color:#0a7a54}
+.donebar span{margin-left:auto;font:700 13px P;color:#0a7a54;text-decoration:underline}
+.sw{display:flex;justify-content:space-between;margin-top:12px;font:700 14px P;color:var(--m)}
+/* 시트 */
+.dim{position:absolute;inset:0;background:rgba(15,20,28,.42);z-index:2}
+.sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px 20px;z-index:3}
+.gr{width:38px;height:5px;border-radius:3px;background:var(--l);margin:0 auto 12px}
+.sh h2{font:800 22px P;letter-spacing:-.4px}.sh .ss{font:500 14px P;color:var(--m);margin-top:2px}
+.kv{margin-top:12px;background:var(--g);border-radius:16px;padding:4px 14px}
+.kv div{display:flex;justify-content:space-between;padding:10px 0;font:600 14.5px P}.kv div+div{border-top:1px solid var(--l)}.kv span{color:var(--m);font-weight:500}
+.elv{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.elv span{background:#fff;border:1.5px solid var(--l);border-radius:12px;padding:8px;font:700 13px P;text-align:center}.elv span small{display:block;font:500 11.5px P;color:var(--m)}
+.ac{margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ac span{height:48px;border-radius:14px;background:var(--g);display:grid;place-items:center;font:700 13.5px P;text-align:center;line-height:1.2}.ac span.r{color:#d23c45}
+/* 일정 탭 */
+.wk{display:flex;gap:6px;margin:12px 0 4px}
+.wk span{flex:1;height:58px;border-radius:16px;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 12px P;color:var(--m)}
+.wk span b{font:800 18px P;color:#17191c}.wk span.on{background:#17191c;color:#c9ced6}.wk span.on b{color:#fff}.wk span.off b{color:#d23c45}
+.ws{display:flex;gap:6px;margin-top:14px}.ws span{font:700 14px P;padding:7px 14px;border-radius:20px;background:var(--g);color:var(--m)}.ws span.on{background:var(--bs);color:var(--b)}
+.dl{margin-top:8px}
+.dl .h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}.dl .h b{font:800 17px P}.dl .h span{font:700 13.5px P;color:var(--m)}
+.dl .c{background:var(--g);border-radius:18px;padding:4px 14px}
+.dl .r{display:flex;justify-content:space-between;padding:10px 0;font:700 15.5px P}.dl .r+.r{border-top:1px solid var(--l)}.dl .r span{font:600 13.5px P;color:var(--m)}
+.tag{font:800 11.5px P;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}.tag.j{background:#fff;color:var(--m)}.tag.b{background:var(--bs);color:var(--b)}
+/* 여비 */
+.mo{display:flex;gap:6px;margin-top:12px}.mo span{flex:1;height:44px;border-radius:12px;background:var(--g);display:grid;place-items:center;font:700 14.5px P;color:var(--m)}.mo span.on{background:#17191c;color:#fff}
+.cp{margin-top:10px;height:52px;border-radius:16px;background:var(--b);color:#fff;display:grid;place-items:center;font:800 16px P}
+.tr{margin-top:12px}
+.tr .r{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--l)}
+.tr .r b.d{font:800 18px P;text-align:center}.tr .r b.d small{display:block;font:600 11.5px P;color:var(--m)}
+.tr .r div{font:600 13.5px/1.45 P;color:#4b5260}.tr .r div strong{display:block;font:800 16px P;color:#17191c}
+.tr .r span{font:700 12.5px P;background:var(--g);border-radius:8px;padding:6px 9px}
+.tr .r.off b.d,.tr .r.off div strong{color:#d23c45}
+/* 흐름도 */
+.flow{width:340px;background:#fff;border-radius:24px;padding:20px;box-shadow:0 18px 40px rgba(20,26,34,.12)}
+.flow h4{font:800 18px P;margin-bottom:4px}.flow p{font:500 13.5px/1.6 P;color:#4b5260}
+.flow ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.flow li{background:var(--g);border-radius:14px;padding:10px 12px;font:600 13.5px/1.5 P;color:#4b5260}.flow li b{display:block;font:800 15px P;color:#17191c}
+.flow .x{margin-top:12px;font:600 13px/1.6 P;color:var(--m)}
+</style></head><body><div class="board">
+
+<div class="col"><div class="cap">설계 방향<small>쉬운 생활 앱 · 아침 출발 전과 이동 중에 맞춤</small></div>
+<div class="flow"><h4>무엇을 바꾸나</h4><p>앱을 여는 순간은 대부분 「지금 어디 가지?」예요. 그래서 첫 화면은 그 답 하나만 크게 보여 주고, 나머지는 아래로 내렸어요.</p>
+<ul>
+<li><b>탭 4개 → 3개</b>오늘 · 일정 · 여비. 내 정보는 오른쪽 위 동그라미로(의견 보내기도 거기).</li>
+<li><b>오늘 = 「다음 현장」 하나</b>큰 카드 + 큰 길안내 버튼 하나. 카카오·네이버·주소 복사는 그 밑 글씨로.</li>
+<li><b>「도착했어요」 한 번</b>현장을 끝내면 눌러서 다음 현장으로. 위쪽 막대로 오늘 진행도가 보여요. (안 눌러도 시간 지나면 자동으로 넘김)</li>
+<li><b>자세한 건 눌러서</b>호기별 승강기, 위치 고치기, 틀림 신고, 일정 고치기는 현장을 누르면 올라오는 창에.</li>
+<li><b>일정 = 이번 주·다음 주 한 곳</b>요일 칸으로 넘기고, 위 버튼으로 다음 주.</li>
+</ul>
+<p class="x">말투는 지금처럼 쉬운 말, 글씨는 한 단계씩 크게, 색은 파랑 하나만.</p></div></div>
+
+<div class="col"><div class="cap">① 오늘 · 아침 출발 전<small>인사 + 오늘 요약 한 줄 · 「다음 현장」 큰 카드<br>버튼 하나만 크게 · 오늘 전체는 아래 짧게</small></div>
+<div class="phone"><div class="sb"><span>08:41</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d">11월 25일 수요일</span><span class="av">승<b></b></span></div>
+<h1>승돌이 님,<br>오늘은 <em>2곳 · 승강기 3대</em>예요</h1>
+<div class="with">함께 가요 <span>보조 윤서준</span></div>
+<div class="hero"><div class="l">첫 현장 · 09:30<span>지사에서 9.8km · 20분</span></div><div class="n">오주하이츠</div>
+<div class="k"><span>정기</span><span>1대</span><span>MRL</span></div>
+<div class="a"><span>창녕군 창녕읍 말흘5길 63</span><b>복사</b></div>
+<div class="cta">티맵으로 길안내</div><div class="alt"><span>카카오맵</span><span>네이버지도</span></div></div>
+<div class="rw"><h3>오늘 순서<span>총 28.3km</span></h3>
+<div class="it now"><i>1</i><div><b>오주하이츠</b><small>09:30 · 정기 1대</small></div><em>9.8km</em></div>
+<div class="it"><i>2</i><div><b>대방빌딩</b><small>13:30 · 정기 2대</small></div><em>12.4km</em></div>
+</div>
+</div><div class="tb"><span class="on"><i></i>오늘</span><span><i></i>일정</span><span><i></i>여비</span></div></div></div>
+
+<div class="col"><div class="cap">② 오늘 · 현장 사이 이동 중<small>첫 현장에서 「도착했어요」→ 끝나면 다음으로<br>진행 막대 · 끝낸 현장은 줄 그어 흐리게</small></div>
+<div class="phone"><div class="sb"><span>12:58</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d">11월 25일 수요일</span><span class="av">승</span></div>
+<div class="prog"><i class="d"></i><i class="n"></i><i></i></div>
+<div class="donebar">✓ 오주하이츠 끝<span>되돌리기</span></div>
+<div class="hero"><div class="l">다음 현장 · 13:30<span>12.4km · 18분</span></div><div class="n">대방빌딩</div>
+<div class="k"><span>정기</span><span>2대</span><span>MR 1 · MRL 1</span></div>
+<div class="a"><span>창원시 성산구 가양로136번길 24</span><b>복사</b></div>
+<div class="cta">티맵으로 길안내</div><div class="alt"><span>카카오맵</span><span>네이버지도</span></div></div>
+<div class="rw"><h3>오늘 순서<span>28.3km</span></h3>
+<div class="it done"><i>✓</i><div><b>오주하이츠</b><small>09:30 · 정기 1대</small></div><em>9.8km</em></div>
+<div class="it now"><i>2</i><div><b>대방빌딩</b><small>13:30 · 정기 2대</small></div><em>12.4km</em></div>
+<div class="it"><i>지</i><div><b>지사 복귀</b><small>경남동부지사</small></div><em>6.1km</em></div>
+</div>
+</div><div class="tb"><span class="on"><i></i>오늘</span><span><i></i>일정</span><span><i></i>여비</span></div></div></div>
+
+<div class="col"><div class="cap">③ 현장을 누르면<small>자세한 건 아래에서 올라오는 창에 모음<br>호기별 승강기 · 위치 고치기 · 틀림 신고 · 일정 고치기</small></div>
+<div class="phone"><div class="sb"><span>13:02</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d">11월 25일 수요일</span><span class="av">승</span></div>
+<h1 style="opacity:.5">대방빌딩</h1>
+</div>
+<div class="dim"></div>
+<div class="sh"><div class="gr"></div>
+<h2>대방빌딩</h2><p class="ss">13:30 · 정기 · 2대 · 주검 승돌이 · 보조 윤서준</p>
+<div class="kv"><div><span>주소</span>가양로136번길 24 <b style="font:700 12.5px P;background:#fff;border-radius:8px;padding:3px 8px">복사</b></div><div><span>지사에서</span>12.4km · 18분</div><div><span>공단 접수</span>정기검사 · 접수 확인됨</div></div>
+<div class="elv"><span>1호기<small>MR · 15인승</small></span><span>2호기<small>MRL · 11인승</small></span><span>층수<small>지하1~12층</small></span></div>
+<div class="ac"><span>위치<br>고치기</span><span class="r">위치<br>틀림 신고</span><span>일정<br>고치기</span></div>
+<div class="cta">티맵으로 길안내</div>
+</div>
+<div class="tb" style="position:relative;z-index:1"><span class="on"><i></i>오늘</span><span><i></i>일정</span><span><i></i>여비</span></div></div></div>
+
+<div class="col"><div class="cap">④ 일정 (이번 주·다음 주)<small>위 버튼으로 이번 주 ↔ 다음 주 · 요일 칸으로 날 이동<br>날마다 현장·대수·주검/보조 · 휴가는 빨강</small></div>
+<div class="phone"><div class="sb"><span>18:20</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d" style="font:800 24px P;color:#17191c">일정</span><span class="av">승</span></div>
+<div class="ws"><span class="on">이번 주</span><span>다음 주</span></div>
+<div class="wk"><span>월<b>23</b></span><span>화<b>24</b></span><span class="on">수<b>25</b></span><span>목<b>26</b></span><span class="off">금<b>27</b></span></div>
+<div class="dl">
+<div class="h"><b>수 25 · 오늘</b><span>2곳 3대 · 28.3km</span></div>
+<div class="c"><div class="r"><div>오주하이츠<span class="tag j">정기</span></div><span>09:30 · 1대</span></div><div class="r"><div>대방빌딩<span class="tag j">정기</span></div><span>13:30 · 2대</span></div></div>
+<div class="h"><b>목 26</b><span>3곳 5대 · 보조</span></div>
+<div class="c"><div class="r"><div>가음정프라자<span class="tag b">수시</span></div><span>09:00 · 2대</span></div><div class="r"><div>상남상가</div><span>11:00 · 1대</span></div><div class="r"><div>중앙타워</div><span>14:00 · 2대</span></div></div>
+<div class="h"><b style="color:#d23c45">금 27 · 휴가</b><span></span></div>
+</div>
+</div><div class="tb"><span><i></i>오늘</span><span class="on"><i></i>일정</span><span><i></i>여비</span></div></div></div>
+
+<div class="col"><div class="cap">⑤ 여비<small>달 고르고 「한 달 복사」 큰 버튼 하나<br>날짜마다 경로 한 줄 + km · 누르면 그날 복사</small></div>
+<div class="phone"><div class="sb"><span>18:25</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d" style="font:800 24px P;color:#17191c">여비</span><span class="av">승</span></div>
+<div class="mo"><span class="on">지난달 11월</span><span>이번 달 12월</span></div>
+<div class="cp">11월 한 달 복사</div>
+<div class="tr">
+<div class="r"><b class="d">3<small>월</small></b><div><strong>26.7km</strong>지사 → 두산아파트 → 대방온천상가 → 지사</div><span>복사</span></div>
+<div class="r"><b class="d">4<small>화</small></b><div><strong>31.5km</strong>지사 → 상남상가 → 중앙타워 → 지사</div><span>복사</span></div>
+<div class="r"><b class="d">5<small>수</small></b><div><strong>14.0km</strong>지사 → 한빛아파트 → 지사</div><span>복사</span></div>
+<div class="r off"><b class="d">6<small>목</small></b><div><strong>휴가</strong></div><span style="visibility:hidden">복사</span></div>
+<div class="r"><b class="d">7<small>금</small></b><div><strong>22.1km</strong>지사 → 가음정프라자 → 지사</div><span>복사</span></div>
+</div>
+</div><div class="tb"><span><i></i>오늘</span><span><i></i>일정</span><span class="on"><i></i>여비</span></div></div></div>
+
+</div></body></html>
