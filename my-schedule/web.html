@@ -755,6 +755,23 @@ label.ghost {
 .nofind{white-space:nowrap;font-size:11px;font-weight:600;color:var(--off);background:var(--off-soft);border-radius:5px;padding:0 5px;margin-left:4px}
 .fixaddr{font:600 12px var(--font-body);color:var(--accent);background:none;border:1px solid var(--accent);border-radius:7px;padding:2px 8px;margin-left:6px;cursor:pointer;white-space:nowrap}
 .fixaddr.soft{color:var(--muted);border-color:var(--line)}
+.fixaddr.rep{color:var(--off);border-color:color-mix(in srgb,var(--off) 35%,transparent)}
+.ez-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.ez-rep{font:700 13.5px var(--font-body);color:var(--off);background:none;border:0;padding:8px 0 0;cursor:pointer}
+body.easy .fixaddr.rep{display:none!important}
+.fb-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--accent-soft);color:var(--ink);border-radius:16px;padding:14px 14px;margin:4px 0 10px;cursor:pointer;font-family:var(--font-body)}
+.fb-row i{flex:none;width:38px;height:38px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.fb-row i svg{width:20px;height:20px}
+.fb-row span{flex:1;min-width:0}.fb-row b{display:block;font-size:16.5px;color:var(--accent)}.fb-row small{display:block;font-size:13.5px;color:var(--muted);margin-top:1px}
+.fb-row em{font-style:normal;font-size:20px;color:var(--muted)}
+.fb-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.fb-kinds button,.rep-why button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font:700 15.5px var(--font-body);color:var(--muted);cursor:pointer}
+.fb-kinds button[aria-pressed="true"],.rep-why button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.rep-why{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.rep-why button{text-align:left;padding:0 14px}
+.ed-f textarea{display:block;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:500 16px/1.5 var(--font-body);color:var(--ink);background:var(--bg);margin-top:4px;resize:vertical;box-sizing:border-box}
+.fb-auto{margin:8px 0 0;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.fb-auto b{color:var(--ink)}
 .fixbox{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}
 .fixbox input{font:500 14px var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--accent);border-radius:9px;padding:8px 10px;width:100%;box-sizing:border-box}
 .fixbox small{font-size:12px;color:var(--muted)}
@@ -2484,7 +2501,7 @@ function ezDetail(d, s, i) {
     if (cap || floors.length) rows.push(['정원·층수', [cap, floors.length ? Math.max(...floors) + '층' : ''].filter(Boolean).join(' · ')]);
   }
   return `<div class="ez-kv">${rows.map(r => `<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
-    <button type="button" class="ez-more" data-full="${i}">위치 고치기 · 호기별 보기는 자세히에서</button>`;
+    <div class="ez-acts"><button type="button" class="ez-more" data-full="${i}">위치 고치기 · 호기별 보기는 자세히에서</button>${API ? `<button type="button" class="ez-rep" data-rep="${d.iso}|${i}">위치 틀림 신고</button>` : ''}</div>`;
 }
 const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 let ezPick = {}; // iso → 크게 볼 현장 번호 (현장 수 = 복귀). 시간으로 정하지 않고 사용자가 고름
@@ -3034,6 +3051,8 @@ $('panel').addEventListener('click', e => {
   if (g) go(g.dataset.go);
   const fx = e.target.closest('[data-fix]');
   if (fx) fixForm(+fx.dataset.fix);
+  const rp = e.target.closest('[data-rep]');
+  if (rp) { const [ri, rk] = rp.dataset.rep.split('|'); return repSheet(ri, +rk); }
   // 승강기 호기별 표 펼치기 · 건물 나머지 보기
   const tg = e.target.closest('[data-elv]');
   if (tg) {
@@ -3143,7 +3162,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.38';
+const PAGE_VER = '3.39';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
@@ -3384,14 +3403,16 @@ async function dayExtras(d) {
       // 위치를 못 찾았거나 틀린 현장은 주소를 직접 넣을 수 있음 (한 번 넣으면 모두 함께 씀)
       if (!g) {
         if (el) el.innerHTML = esc(s.area ? (REGION[s.area] || '') + ' ' + s.area : '주소 미기재') +
-          ' <span class="nofind">위치 못 찾음</span><button type="button" class="fixaddr" data-fix="' + i + '">주소 직접 넣기</button>';
+          ' <span class="nofind">위치 못 찾음</span><button type="button" class="fixaddr" data-fix="' + i + '">주소 직접 넣기</button>' +
+          (API ? '<button type="button" class="fixaddr rep" data-rep="' + iso + '|' + i + '">틀림 신고</button>' : '');
         return;
       }
       if (el)
         el.innerHTML = (g.addr ? esc(cleanAddr(g.addr)) + (g.fixed ? ' <span class="real">직접 넣은 주소</span>' : g.alts ? ' <span class="real guess">확실하지 않음</span>' : ' <span class="real">실주소</span>') +
             `<button type="button" class="cp cp-in" data-addr="${esc(cleanAddr(g.addr))}" aria-label="주소 복사">${COPY_IC}</button>`
           : esc(el.textContent.replace(/위치 고치기|위치 못 찾음|주소 직접 넣기/g, '').trim())) +
-          '<button type="button" class="fixaddr soft" data-fix="' + i + '">위치 고치기</button>' + altBtn(s);
+          '<button type="button" class="fixaddr soft" data-fix="' + i + '">위치 고치기</button>' + altBtn(s) +
+          (API ? '<button type="button" class="fixaddr rep" data-rep="' + iso + '|' + i + '">틀림 신고</button>' : '');
       if (mp) {
         const q = g.addr
           ? encodeURIComponent(g.addr.replace(/\([^)]*\)/g, ' ').trim())
@@ -4043,6 +4064,86 @@ function nameAsk(note, local) {
   $('nmIn').focus();
 }
 // 화면 아래: 누가 언제 올렸는지 · 이전 일정표로 되돌리기 · 인터넷 없을 때 안내
+// ── 의견·오류 보내기 (담당자 「이용 현황 → 받은 의견」으로 모임) ──
+const FB_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+const FB_KIND = [['bug', '오류'], ['loc', '주소 틀림'], ['idea', '바라는 기능'], ['etc', '기타']];
+const SCREEN_NM = { day: '오늘', week: '이번 주', trv: '여비입력', me: '내 정보' };
+function fbMeta(extra) {
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  return Object.assign({ app: appVerNow(), page: PAGE_VER, os: APP ? '안드로이드 앱' : ios ? '아이폰' : /Android/i.test(navigator.userAgent) ? '안드로이드 웹' : 'PC', screen: SCREEN_NM[curTab()] || '' }, extra || {});
+}
+async function fbSend(kind, text, name, meta) {
+  const br = LINK ? LINK.b : BRANCH ? BRANCH[0] : '';
+  return run('sendFeedback', br, kind, text, name, meta);
+}
+function fbSheet(kind) {
+  kind = kind || 'bug';
+  const m = fbMeta();
+  const br = LINK ? LINK.b : BRANCH ? BRANCH[0] : '';
+  const el = document.createElement('div');
+  el.className = 'sheet-bg';
+  el.innerHTML = `<div class="sheet ed-sheet" role="dialog" aria-modal="true" aria-labelledby="fbH"><h2 id="fbH">의견·오류 보내기</h2>
+    <p class="ed-sub">담당자가 모아 보고 고쳐요. 고친 건 「업데이트 내역」에 올려요.</p>
+    <div class="fb-kinds" role="group" aria-label="종류">${FB_KIND.map(k => `<button type="button" data-k="${k[0]}" aria-pressed="${k[0] === kind}">${k[1]}</button>`).join('')}</div>
+    <label class="ed-f">내용<textarea id="fbText" rows="4" maxlength="600" placeholder="예: 여비입력에서 지난달을 누르면 하얀 화면만 나와요"></textarea></label>
+    <label class="ed-f">답을 받고 싶으면 이름 (안 써도 돼요)<input id="fbName" type="text" maxlength="20" autocomplete="off" placeholder="예: 김민준"></label>
+    <p class="fb-auto">함께 보내는 것: <b>${esc([br, m.os, m.app ? '앱 ' + m.app : '', '화면 ' + m.page, m.screen ? m.screen + ' 화면' : ''].filter(Boolean).join(' · '))}</b></p>
+    <p class="msg err" id="fbMsg" role="status"></p>
+    <div class="ed-btns"><button type="button" class="sh-x" data-a="x">취소</button><button type="button" class="ed-ok" data-a="ok">보내기</button></div></div>`;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.onclick = async e => {
+    if (e.target === el) return close();
+    const k = e.target.closest('[data-k]');
+    if (k) { kind = k.dataset.k; el.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(b === k))); return; }
+    const a = e.target.closest('[data-a]');
+    if (!a) return;
+    if (a.dataset.a === 'x') return close();
+    const text = el.querySelector('#fbText').value.trim();
+    if (!text) { el.querySelector('#fbMsg').textContent = '내용을 한 줄이라도 적어 주세요.'; return el.querySelector('#fbText').focus(); }
+    a.disabled = true;
+    const r = await fbSend(kind, text, el.querySelector('#fbName').value.trim(), m).catch(() => ({ ok: false, message: '인터넷 연결을 확인하고 다시 눌러 주세요.' }));
+    a.disabled = false;
+    if (r && r.ok) { close(); toast('보냈어요. 고마워요!'); }
+    else el.querySelector('#fbMsg').textContent = (r && r.message) || '보내지 못했어요.';
+  };
+  setTimeout(() => el.querySelector('#fbText').focus(), 50);
+}
+// 현장 주소가 이상할 때: 고르고 「신고하기」 두 번이면 끝
+const REP_WHY = ['다른 건물이 나와요', '주소는 맞는데 지도 핀이 엉뚱해요', '주소가 안 나와요'];
+function repSheet(iso, i) {
+  const d = days.find(x => x.iso === iso);
+  const s = d && d.t && d.t.stops[i];
+  if (!s) return;
+  const g = GEO[mapQuery(s)];
+  const addr = g && g.addr ? cleanAddr(g.addr) : '';
+  let why = addr ? 0 : 2;
+  const el = document.createElement('div');
+  el.className = 'sheet-bg';
+  el.innerHTML = `<div class="sheet ed-sheet" role="dialog" aria-modal="true" aria-labelledby="rpH"><h2 id="rpH">어디가 틀렸나요?</h2>
+    <p class="ed-sub"><b>${esc(placeName(s.name))}</b>${addr ? ' · ' + esc(addr) : ''}</p>
+    <div class="rep-why" role="group" aria-label="틀린 내용">${REP_WHY.map((w, k) => `<button type="button" data-w="${k}" aria-pressed="${k === why}">${w}</button>`).join('')}</div>
+    <label class="ed-f">맞는 주소를 알면 적어 주세요 (선택)<input id="rpFix" type="text" maxlength="120" autocomplete="off" placeholder="예: 창녕읍 말흘5길 63"></label>
+    <p class="msg err" id="rpMsg" role="status"></p>
+    <div class="ed-btns"><button type="button" class="sh-x" data-a="x">취소</button><button type="button" class="ed-ok" data-a="ok">신고하기</button></div></div>`;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.onclick = async e => {
+    if (e.target === el) return close();
+    const w = e.target.closest('[data-w]');
+    if (w) { why = +w.dataset.w; el.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(b === w))); return; }
+    const a = e.target.closest('[data-a]');
+    if (!a) return;
+    if (a.dataset.a === 'x') return close();
+    a.disabled = true;
+    const fix = el.querySelector('#rpFix').value.trim();
+    const site = { name: placeName(s.name) + (s.area ? ' (' + s.area + ')' : ''), addr, why: REP_WHY[why], fix, date: iso };
+    const r = await fbSend('loc', '', '', fbMeta({ site })).catch(() => ({ ok: false, message: '인터넷 연결을 확인하고 다시 눌러 주세요.' }));
+    a.disabled = false;
+    if (r && r.ok) { close(); toast('신고했어요. 직접 고치려면 「위치 고치기」를 눌러 주세요.'); }
+    else el.querySelector('#rpMsg').textContent = (r && r.message) || '보내지 못했어요.';
+  };
+}
 // 내 정보: 이름·지사, 어둡게, 위젯 추가
 function meBox() {
   const el = $('meBox');
@@ -4051,6 +4152,7 @@ function meBox() {
   const br = LINK ? LINK.b : BRANCH ? BRANCH[0] : '';
   const ab = APP && appBridge();
   el.innerHTML = `<h2 class="ez-hi">${name ? esc(name) + ' 님' : '내 정보'}</h2>${br ? `<p class="ez-hisub">${esc(br)}</p>` : ''}
+    <button type="button" class="fb-row" id="meFb"><i>${FB_IC}</i><span><b>의견·오류 보내기</b><small>불편한 점, 틀린 주소, 바라는 기능</small></span><em aria-hidden="true">›</em></button>
     <div class="me-list">
       <div class="set-it"><div><b>화면 밝기</b><span>${isDark() ? '어둡게' : '밝게'}</span></div><button type="button" class="go" id="meTheme">${isDark() ? '밝게 보기' : '어둡게 보기'}</button></div>
       ${ab ? `<div class="set-it"><div><b>홈 화면 위젯</b><span>첫 화면에서 오늘 현장·길안내</span></div><button type="button" class="go" id="meWidget">추가</button></div>` : ''}
@@ -4059,6 +4161,7 @@ function meBox() {
     $('themeBtn').click();
     meBox();
   };
+  $('meFb').onclick = () => fbSheet();
   if ($('meWidget'))
     $('meWidget').onclick = () => {
       try {

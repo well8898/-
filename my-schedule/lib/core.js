@@ -15,8 +15,8 @@
 const CACHE_SEC = 21600; // 6시간
 const LONG_SEC = 100 * 86400; // 구간 거리·현장 위치: 여비입력(지난달)에서 다시 쓰도록 오래 보관
 const REGION_KM = 50; // 지사에서 이 거리(km) 밖의 검색 결과는 버림
-const SERVER_VER = 'v3.6';
-const PAGE_VER = '3.38'; // index.html 의 PAGE_VER 와 같게 — 다르면 화면에 「새로고침」 안내 // 화면 아래에 표시 — 배포가 최신인지 확인용
+const SERVER_VER = 'v3.7';
+const PAGE_VER = '3.39'; // index.html 의 PAGE_VER 와 같게 — 다르면 화면에 「새로고침」 안내 // 화면 아래에 표시 — 배포가 최신인지 확인용
 const RAW = 'https://raw.githubusercontent.com/well8898/-/my-schedule/my-schedule/data/';
 const ELV_URL = RAW + 'elv/'; // 건물별 승강기 고유번호
 const BOOK_URL = RAW + 'bld/'; // 건물 주소록
@@ -1453,13 +1453,18 @@ async function statsPinOk_(pin, ctx) {
   await redis_([['INCR', who], ['EXPIRE', who, 600]]);
   return false;
 }
+// 담당자 확인: 통과면 null, 아니면 화면에 돌려줄 답
+async function statsGate_(pin, ctx) {
+  if (statsAdmin_(ctx && ctx.email)) return null;
+  if (!String(process.env.STATS_PIN || '').trim()) return { ok: false, denied: true, wrong: true, noPin: true, message: '서버에 담당자 비밀번호가 아직 없어요. Vercel 환경 변수 STATS_PIN 을 넣고 Redeploy 해 주세요.' };
+  const ok = await statsPinOk_(pin, ctx);
+  if (ok === 'locked') return { ok: false, denied: true, locked: true, message: '비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해 주세요.' };
+  if (!ok) return { ok: false, denied: true, wrong: !!pin, message: pin ? '비밀번호가 맞지 않아요.' : '담당자 비밀번호를 넣어 주세요.' };
+  return null;
+}
 async function usageStats(pin, ctx) {
-  if (!statsAdmin_(ctx && ctx.email)) {
-    if (!String(process.env.STATS_PIN || '').trim()) return { ok: false, denied: true, wrong: true, noPin: true, message: '서버에 담당자 비밀번호가 아직 없어요. Vercel 환경 변수 STATS_PIN 을 넣고 Redeploy 해 주세요.' };
-    const ok = await statsPinOk_(pin, ctx);
-    if (ok === 'locked') return { ok: false, denied: true, locked: true, message: '비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해 주세요.' };
-    if (!ok) return { ok: false, denied: true, wrong: !!pin, message: pin ? '비밀번호가 맞지 않아요.' : '담당자 비밀번호를 넣어 주세요.' };
-  }
+  const no = await statsGate_(pin, ctx);
+  if (no) return no;
   try {
     const t = kstToday_();
     const dates = Array.from({ length: 30 }, (_, i) => addDays_(t, -i)); // 오늘부터 거꾸로
@@ -1499,6 +1504,62 @@ async function usageStats(pin, ctx) {
     };
   } catch (e) {
     return { ok: false, message: '이용 현황을 읽지 못했어요: ' + e.message };
+  }
+}
+
+// ════════ 의견·오류 보내기 (90일 보관) ════════
+// p:fb:<id> 에 한 건씩, 목록은 p:FBIDX (최근 것부터 id 배열)
+const FB_KINDS = { bug: '오류', loc: '주소 틀림', idea: '바라는 기능', etc: '기타' };
+const FB_TTL = 90 * 86400;
+const cut_ = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
+async function sendFeedback(branch, kind, text, name, meta, ctx) {
+  try {
+    kind = FB_KINDS[kind] ? kind : 'etc';
+    text = cut_(text, 600);
+    meta = meta && typeof meta === 'object' ? meta : {};
+    const site = meta.site && typeof meta.site === 'object' ? { name: cut_(meta.site.name, 60), addr: cut_(meta.site.addr, 120), why: cut_(meta.site.why, 40), fix: cut_(meta.site.fix, 120), date: cut_(meta.site.date, 10) } : null;
+    if (!text && !site) return { ok: false, message: '내용을 한 줄이라도 적어 주세요.' };
+    // 한 휴대폰(또는 같은 곳)에서 하루 20건까지
+    const who = 'p:fbn:' + require('crypto').createHash('sha1').update((ctx && (ctx.email || ctx.ip)) || 'x').digest('hex').slice(0, 16) + ':' + kstToday_();
+    const n = (await redis_([['INCR', who], ['EXPIRE', who, 86400]]))[0];
+    if (+n > 20) return { ok: false, message: '오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요.' };
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const item = { id, at: Date.now(), kind, text, name: cut_(name, 20), branch: cut_(branch, 14),
+      app: cut_(meta.app, 10), page: cut_(meta.page, 10), os: cut_(meta.os, 10), screen: cut_(meta.screen, 20), site, done: 0 };
+    const idx = JSON.parse((await props.get('FBIDX')) || '[]');
+    idx.unshift(id);
+    await redis_([['SET', 'p:fb:' + id, JSON.stringify(item), 'EX', FB_TTL], ['SET', 'p:FBIDX', JSON.stringify(idx.slice(0, 2000))]]);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: '보내지 못했어요: ' + e.message };
+  }
+}
+async function feedbackList(pin, ctx) {
+  const no = await statsGate_(pin, ctx);
+  if (no) return no;
+  try {
+    const idx = JSON.parse((await props.get('FBIDX')) || '[]');
+    const vals = idx.length ? (await redis_([['MGET', ...idx.slice(0, 500).map(id => 'p:fb:' + id)]]))[0] : [];
+    const list = vals.map(v => { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }).filter(Boolean);
+    // 90일 지나 지워진 것은 목록에서도 정리
+    if (list.length < Math.min(idx.length, 500)) { const keep = new Set(list.map(x => x.id)); await props.set('FBIDX', JSON.stringify(idx.filter((id, i) => i >= 500 || keep.has(id)))); }
+    return { ok: true, list, kinds: FB_KINDS };
+  } catch (e) {
+    return { ok: false, message: e.message };
+  }
+}
+async function feedbackDone(pin, id, done, ctx) {
+  const no = await statsGate_(pin, ctx);
+  if (no) return no;
+  try {
+    const k = 'p:fb:' + String(id || '').replace(/[^a-z0-9]/g, '');
+    const v = (await redis_([['GET', k]]))[0];
+    if (!v) return { ok: false, message: '없는 의견이에요.' };
+    const item = Object.assign(JSON.parse(v), { done: done ? Date.now() : 0 });
+    await redis_([['SET', k, JSON.stringify(item), 'EX', FB_TTL]]);
+    return { ok: true, item };
+  } catch (e) {
+    return { ok: false, message: e.message };
   }
 }
 
@@ -1567,7 +1628,7 @@ async function widget(key, fmt) {
 }
 
 // 화면이 부를 수 있는 함수 (google.script.run 대신 /api/rpc)
-const RPC = { usageStats, editTeam, undoTeamEdit, travelMonth, archiveUpload, listWeeks, getConfig, latestVer, getOrigin, guessBranch, geocodeSites, setSiteAddr, clearSiteAddr, dayBundle, routeLegs,
+const RPC = { sendFeedback, feedbackList, feedbackDone, usageStats, editTeam, undoTeamEdit, travelMonth, archiveUpload, listWeeks, getConfig, latestVer, getOrigin, guessBranch, geocodeSites, setSiteAddr, clearSiteAddr, dayBundle, routeLegs,
   recptnList, siteElevators, shareWeek, restoreWeek, myWeek };
 
 // 웹앱 주소: 미리보기 주소로 열어도 위젯·공유 링크는 정식 주소로 (Vercel이 넣어 주는 VERCEL_PROJECT_PRODUCTION_URL)

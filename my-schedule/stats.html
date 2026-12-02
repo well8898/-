@@ -50,6 +50,23 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
 #pin{display:block;width:100%;height:54px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:700 22px inherit;font-family:inherit;letter-spacing:6px;color:var(--ink);background:var(--bg)}
 #pin:focus{outline:none;border-color:var(--accent)}
 #pinBox button{width:100%;height:54px;margin-top:10px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:800 17px inherit;font-family:inherit;cursor:pointer}
+.fbjump{display:flex;justify-content:space-between;align-items:center;background:var(--accent-soft);color:var(--accent);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-weight:700;text-decoration:none}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cnt div{background:var(--surface);border-radius:14px;padding:10px 12px}.cnt b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.cnt span{font-size:13px;color:var(--muted);font-weight:600}
+.fsh{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.fsh button{height:36px;border-radius:18px;padding:0 13px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.fsh button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fsh em{font-style:normal;margin-left:4px;opacity:.7}
+.fbi{border-bottom:1px solid var(--line);padding:12px 0}
+.fbi .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.fbi .k{font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px}
+.k.bug{background:#fdecec;color:#c4373b}.k.loc{background:#fff4d6;color:#7a5300}.k.idea{background:var(--accent-soft);color:var(--accent)}.k.etc{background:var(--surface);color:var(--muted)}
+.fbi p{font-size:15.5px;line-height:1.5;margin:6px 0 4px;white-space:pre-wrap;word-break:break-word}
+.fbi .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.fbi .ok{flex:none;height:32px;border-radius:8px;padding:0 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);font:700 13px inherit;font-family:inherit;cursor:pointer}
+.fbi.done p,.fbi.done .hd{opacity:.5}.fbi.done .ok{background:var(--surface);border-color:var(--surface)}
+.fbempty{color:var(--muted);font-size:15px;padding:14px 0}
+.fbnote{font-size:13px;color:var(--muted);margin-top:12px}
 .back{display:inline-block;color:var(--accent);font-weight:700;text-decoration:none;font-size:15px}
 </style>
 </head>
@@ -65,6 +82,7 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
   <button type="submit">들어가기</button>
 </form>
 <div id="body" hidden>
+  <a class="fbjump" id="fbJump" href="#fb" hidden></a>
   <div class="big">
     <div><b id="t0">0</b><span>오늘</span><small id="o0"></small></div>
     <div><b id="t7">0</b><span>최근 7일</span><small id="o7"></small></div>
@@ -92,6 +110,12 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
     <thead><tr><th>지사</th><th>오늘</th><th>7일</th><th>7일 연 횟수</th><th>일정표 올린 날</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
+
+  <h2 id="fb">받은 의견</h2>
+  <div class="cnt"><div><b id="fbW">0</b><span>이번 주</span></div><div><b id="fbO">0</b><span>처리 안 함</span></div><div><b id="fbL">0</b><span>주소 틀림</span></div></div>
+  <div class="fsh" role="group" aria-label="의견 거르기" id="fbF"></div>
+  <div id="fbList"></div>
+  <p class="fbnote">앱 「내 정보 → 의견·오류 보내기」와 현장의 「위치 틀림 신고」로 들어와요. 90일 지나면 지워져요.</p>
 </div>
 <p class="note">· 숫자만 모아요. 누가 썼는지(이름)는 저장하지 않아요.<br>· 큰 숫자는 쓴 사람 수예요. 한 사람이 하루에 여러 번 열어도 1명으로 세요.<br>· 「연 횟수」는 앱·웹에서 일정을 불러온 횟수예요(다시 열거나 고친 뒤 다시 불러온 것도 1번). 위젯은 30분마다 저절로 새로 고쳐서 연 횟수에 넣지 않고, 위젯 칸에 따로 보여 줘요.<br>· 앱이나 웹에서 「내 일정」을 불러오거나 위젯이 새로 고칠 때 세어요. 한 사람이 앱과 위젯을 같이 쓰면 「쓰는 방법」에는 양쪽에 다 들어가요.<br>· 이 화면을 만든 날부터 쌓이고, 40일이 지나면 지워져요.</p>
 </main>
@@ -156,11 +180,50 @@ async function load() {
     $('cover').textContent = S.branchTotal + '개 지사 중 ' + S.branchesUploaded + '곳이 일정표를 올렸고, 최근 7일 동안 ' + S.branchesUsing7 + '곳에서 썼어요.';
     rows();
     $('body').hidden = false;
+    loadFb();
   } catch (e) {
     $('when').textContent = '';
     $('err').textContent = e.message; $('err').hidden = false;
   }
 }
+// ── 받은 의견 ──
+let FB = [], fbF = 'all';
+const FBK = { bug: '오류', loc: '주소 틀림', idea: '바라는 기능', etc: '기타' };
+const fbWhen = t => { const d = new Date(t + 9 * 3600e3), today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), iso = d.toISOString().slice(0, 10);
+  return (iso === today ? '오늘' : md(iso)) + ' ' + d.toISOString().slice(11, 16); };
+async function loadFb() {
+  try {
+    const r = await run('feedbackList', pin);
+    if (!r.ok) throw new Error(r.message || '');
+    FB = r.list || [];
+  } catch (e) { $('fbList').innerHTML = '<p class="fbempty">받은 의견을 불러오지 못했어요.</p>'; return; }
+  drawFb();
+}
+function drawFb() {
+  const wk = Date.now() - 7 * 86400e3, open = FB.filter(x => !x.done);
+  $('fbW').textContent = FB.filter(x => x.at >= wk).length; $('fbO').textContent = open.length; $('fbL').textContent = open.filter(x => x.kind === 'loc').length;
+  const j = $('fbJump'); j.hidden = !open.length; j.innerHTML = '<span>처리 안 한 의견 ' + open.length + '건</span><span>보기 ↓</span>';
+  const n = k => FB.filter(x => (k === 'done' ? x.done : !x.done && (k === 'all' || x.kind === k))).length;
+  const F = [['all', '전체'], ['bug', '오류'], ['loc', '주소'], ['idea', '기능'], ['etc', '기타'], ['done', '처리함']];
+  $('fbF').innerHTML = F.map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (fbF === f[0]) + '">' + f[1] + '<em>' + n(f[0]) + '</em></button>').join('');
+  const L = FB.filter(x => (fbF === 'done' ? x.done : !x.done && (fbF === 'all' || x.kind === fbF)));
+  $('fbList').innerHTML = L.length ? L.map(x => {
+    const s = x.site;
+    const body = s ? esc(s.name) + (s.addr ? ' → ' + esc(s.addr) + ' 로 나옴' : '') + '\n' + esc(s.why) + (s.fix ? '\n맞는 주소: ' + esc(s.fix) : '') + (s.date ? '\n(' + esc(md(s.date)) + ' 일정)' : '') + (x.text ? '\n' + esc(x.text) : '') : esc(x.text);
+    const hd = [x.branch, x.os, x.app ? '앱 ' + x.app : '', x.page ? '화면 ' + x.page : '', x.screen].filter(Boolean).map(esc).join(' · ');
+    return '<div class="fbi' + (x.done ? ' done' : '') + '"><div class="hd"><span class="k ' + esc(x.kind) + '">' + esc(FBK[x.kind] || '기타') + '</span>' + hd + '</div><p>' + body + '</p><div class="ft"><span>' + fbWhen(x.at) + (x.name ? ' · ' + esc(x.name) : '') + '</span><button type="button" class="ok" data-done="' + esc(x.id) + '">' + (x.done ? '처리함 ✓ · 되돌리기' : '처리함으로') + '</button></div></div>';
+  }).join('') : '<p class="fbempty">' + (FB.length ? '여기에 해당하는 의견이 없어요.' : '아직 받은 의견이 없어요.') + '</p>';
+}
+$('fbF').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { fbF = b.dataset.f; drawFb(); } };
+$('fbList').onclick = async e => {
+  const b = e.target.closest('[data-done]');
+  if (!b) return;
+  const x = FB.find(y => y.id === b.dataset.done);
+  if (!x) return;
+  b.disabled = true;
+  try { const r = await run('feedbackDone', pin, x.id, !x.done); if (r.ok) Object.assign(x, r.item); } catch (er) {}
+  drawFb();
+};
 load();
 </script>
 </body>
