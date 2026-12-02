@@ -1440,8 +1440,25 @@ const statsAdmin_ = email => {
   const list = String(process.env.STATS_ADMINS || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
   return !!email && list.includes(String(email).toLowerCase());
 };
-async function usageStats(ctx) {
-  if (!statsAdmin_(ctx && ctx.email)) return { ok: false, denied: true, message: '담당자만 볼 수 있어요.' };
+// 또는 담당자 비밀번호: Vercel 환경 변수 STATS_PIN (공개 저장소라 코드에는 안 적음) · 10분에 5번 틀리면 잠깐 막음
+async function statsPinOk_(pin, ctx) {
+  const want = String(process.env.STATS_PIN || '').trim();
+  pin = String(pin || '').trim();
+  if (!want || !pin) return false;
+  const who = 'p:pinfail:' + require('crypto').createHash('sha1').update((ctx && (ctx.email || ctx.ip)) || 'x').digest('hex').slice(0, 16);
+  const fails = +((await redis_([['GET', who]]))[0] || 0);
+  if (fails >= 5) return 'locked';
+  const a = Buffer.from(pin), b = Buffer.from(want);
+  if (a.length === b.length && require('crypto').timingSafeEqual(a, b)) return true;
+  await redis_([['INCR', who], ['EXPIRE', who, 600]]);
+  return false;
+}
+async function usageStats(pin, ctx) {
+  if (!statsAdmin_(ctx && ctx.email)) {
+    const ok = await statsPinOk_(pin, ctx);
+    if (ok === 'locked') return { ok: false, denied: true, locked: true, message: '비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해 주세요.' };
+    if (!ok) return { ok: false, denied: true, wrong: !!pin, message: pin ? '비밀번호가 맞지 않아요.' : '담당자 비밀번호를 넣어 주세요.' };
+  }
   try {
     const t = kstToday_();
     const dates = Array.from({ length: 30 }, (_, i) => addDays_(t, -i)); // 오늘부터 거꾸로

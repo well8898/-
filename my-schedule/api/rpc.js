@@ -2,7 +2,7 @@
 const { RPC, setAppUrl } = require('../lib/core.js');
 const auth = require('../lib/auth.js');
 
-const CTX_AT = { shareWeek: 4, restoreWeek: 3, archiveUpload: 3, editTeam: 6, undoTeamEdit: 4, myWeek: 2, usageStats: 0 };
+const CTX_AT = { shareWeek: 4, restoreWeek: 3, archiveUpload: 3, editTeam: 6, undoTeamEdit: 4, myWeek: 2, usageStats: 1 };
 const ALL = Object.assign({}, RPC, { authStart: auth.authStart, authVerify: auth.authVerify, authCheck: () => null });
 
 module.exports = async (req, res) => {
@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
       args = args.slice(0, CTX_AT[name]);
       while (args.length < CTX_AT[name]) args.push(undefined);
       // 앱(위젯 앱 안 화면)인지 웹인지: 이용 현황용
-      args.push({ email: who || '', app: /ScheduleWidgetApp/.test(req.headers['user-agent'] || '') });
+      args.push({ email: who || '', ip: String(req.headers['x-forwarded-for'] || '').split(',')[0].trim(), app: /ScheduleWidgetApp/.test(req.headers['user-agent'] || '') });
     }
     let out = await fn(...args);
     if (name === 'getConfig' && out) out = Object.assign({}, out, { auth: auth.authOn(), authDomain: auth.DOMAIN() });

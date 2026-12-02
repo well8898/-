@@ -46,6 +46,10 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
 .seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .note{font-size:13px;color:var(--muted);margin-top:22px;line-height:1.65}
 .err{color:var(--off);font-weight:700}
+.pl{display:block;font-size:14px;font-weight:700;color:var(--muted);margin:4px 0 6px}
+#pin{display:block;width:100%;height:54px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:700 22px inherit;font-family:inherit;letter-spacing:6px;color:var(--ink);background:var(--bg)}
+#pin:focus{outline:none;border-color:var(--accent)}
+#pinBox button{width:100%;height:54px;margin-top:10px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:800 17px inherit;font-family:inherit;cursor:pointer}
 .back{display:inline-block;color:var(--accent);font-weight:700;text-decoration:none;font-size:15px}
 </style>
 </head>
@@ -55,6 +59,11 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
 <h1>이용 현황</h1>
 <p class="sub" id="when">불러오는 중…</p>
 <p class="err" id="err" hidden></p>
+<form id="pinBox" hidden autocomplete="off">
+  <label for="pin" class="pl">담당자 비밀번호</label>
+  <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">
+  <button type="submit">들어가기</button>
+</form>
 <div id="body" hidden>
   <div class="big">
     <div><b id="t0">0</b><span>오늘</span><small id="o0"></small></div>
@@ -118,10 +127,22 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
   rows();
 });
-(async () => {
+let pin = '';
+try { pin = sessionStorage.getItem('sched.statsPin') || ''; } catch (e) {}
+$('pinBox').onsubmit = e => { e.preventDefault(); pin = $('pin').value.trim(); if (pin) load(); };
+async function load() {
+  $('err').hidden = true;
   try {
-    S = await run('usageStats');
-    if (S.denied) throw new Error('담당자만 볼 수 있어요. 담당자 메일로 인증한 휴대폰에서 열어 주세요.');
+    S = await run('usageStats', pin);
+    if (S.denied) {
+      $('when').textContent = '담당자만 볼 수 있어요.';
+      $('pinBox').hidden = false; $('pin').value = ''; $('pin').focus();
+      try { sessionStorage.removeItem('sched.statsPin'); } catch (e) {}
+      if (S.wrong || S.locked) { $('err').textContent = S.message; $('err').hidden = false; }
+      return;
+    }
+    $('pinBox').hidden = true;
+    try { if (pin) sessionStorage.setItem('sched.statsPin', pin); } catch (e) {}
     if (!S.ok) throw new Error(S.message || '읽지 못했어요.');
     const now = new Date(Date.now() + 9 * 3600e3);
     $('when').textContent = now.toISOString().slice(0, 10).replace(/-/g, '.') + ' ' + now.toISOString().slice(11, 16) + ' 기준 · 이름 없이 숫자만';
@@ -139,7 +160,8 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
     $('when').textContent = '';
     $('err').textContent = e.message; $('err').hidden = false;
   }
-})();
+}
+load();
 </script>
 </body>
 </html>
