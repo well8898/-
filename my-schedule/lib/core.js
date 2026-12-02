@@ -354,6 +354,8 @@ function widgetView_(data) {
 }
 
 // 하루치 위젯 내용: 제목·요약·현장 줄·길안내 링크·하루 경로
+// 위젯용 짧은 주소: 「경상남도 창녕군 창녕읍 말흘5길 63」 → 「창녕군 창녕읍 말흘5길 63」
+const shortAddr_ = a => String(a || '').replace(/\([^)]*\)/g, ' ').replace(/^\s*(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청북|충청남|충북|충남|전라북|전라남|전북|전남|경상북|경상남|경북|경남|제주)[가-힣]*\s+/, '').replace(/\s+/g, ' ').trim();
 function dayView_(data, main, today, now) {
   const tz = 'Asia/Seoul';
   const when = main.iso === today ? '오늘' : main.iso === tomorrow_(today) ? '내일' : '';
@@ -362,9 +364,9 @@ function dayView_(data, main, today, now) {
   const lines = main.stops.map((s, i) => {
     const nav = s.lat ? navLinks_(s.addr ? s.addr.replace(/\([^)]*\)/g, ' ').trim() : s.name, s.lat, s.lng) : null;
     return {
-      no: i + 1, time: s.time || '', name: s.name, area: s.area || '', addr: s.addr || '', unsure: !!s.unsure,
+      no: i + 1, time: s.time || '', name: s.name, area: shortAddr_(s.addr) || s.area || '', dong: s.area || '', addr: s.addr || '', unsure: !!s.unsure,
       kind: kindNm[s.kind] || s.kind || '', units: s.units == null ? '' : s.units, nav: nav,
-      km: main.legs ? main.legs[i] : null, leg: legText_(main.legs ? main.legs[i] : null, i, data.origin)
+      km: main.legs ? main.legs[i] : null, leg: (s.unsure ? '⚠ 주소 확인 · ' : '') + legText_(main.legs ? main.legs[i] : null, i, data.origin)
         // 마지막 현장: 지사로 돌아가는 거리도
         + (i === main.stops.length - 1 && main.backKm != null ? (main.legs && main.legs[i] != null ? ' / ' : '') + '(복귀) ' + main.backKm + 'km→지사' : ''),
     };
@@ -373,10 +375,9 @@ function dayView_(data, main, today, now) {
   const places = new Set(main.stops.map(s => s.name)).size;
   const nx = monOf_(main.iso) > monOf_(today) ? ' · 다음 주' : '';
   const title = (when ? when + ' ' : '') + main.label + nx + (main.team ? ' · ' + main.team : '');
-  const back = main.backKm != null ? ' (복귀 ' + main.backKm + ')' : '';
-  const sub = places + '현장 ' + units + '대' + (main.legKm ? ' · 총 ' + main.legKm + 'km' + back : main.km ? ' · ' + main.km + 'km' : '')
-    + (main.crew && main.crew.length ? ' · 주검: ' + main.crew[0] + (main.crew.length > 1 ? ' · 보조: ' + main.crew.slice(1).join(', ') : '')
-      : main.mates && main.mates.length ? ' · 동행 ' + main.mates.join(', ') : '');
+  const who = main.crew && main.crew.length ? '주검 ' + main.crew[0] + (main.crew.length > 1 ? ' · 보조 ' + main.crew.slice(1).join(', ') : '')
+    : main.mates && main.mates.length ? '동행 ' + main.mates.join(', ') : '';
+  const sub = [who, places + '현장 ' + units + '대', main.backKm != null ? '복귀 ' + main.backKm + 'km' : ''].filter(Boolean).join(' · ');
   const text = [title, ...lines.map(l => l.no + '. ' + l.time + ' ' + l.name + (l.area ? ' (' + l.area + ')' : '')
     + ' ' + l.kind + ' ' + l.units), sub].join('\n');
   const nowHm = Utilities.formatDate(now, tz, 'HH:mm');
