@@ -1,0 +1,104 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>위젯 새 시안</title>
+<style>
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_regular.otf");font-weight:400 500}
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_bold.otf");font-weight:600 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#d5d9de}
+body{font-family:P,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.board{display:flex;gap:26px;padding:30px;align-items:flex-start;width:max-content}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;width:380px}
+.cap{font:800 17px P;color:#1d232b;text-align:center}.cap small{display:block;font:500 13px/1.5 P;color:#4b5562;margin-top:3px}
+.home{width:380px;height:760px;border-radius:34px;overflow:hidden;position:relative;background:radial-gradient(120% 80% at 30% 20%,#2b3a55,#0e1420 70%);padding:40px 14px}
+.w{background:rgba(28,30,36,.96);color:#f2f4f6;border-radius:28px;padding:16px 16px 12px}
+.w.l{background:rgba(250,250,252,.97);color:#17191c}
+.hd{display:flex;align-items:center;gap:8px}
+.ar{width:34px;height:34px;border-radius:11px;background:#2c2f37;display:grid;place-items:center;font:700 16px P;color:#c9ced6;flex:none}
+.l .ar{background:#eef0f3;color:#4b5260}
+.hc{flex:1;text-align:center;min-width:0}
+.hc b{display:block;font:800 17px P}.hc span{display:block;font:600 12.5px P;color:#9aa3ae;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l .hc span{color:#6b7380}
+.crew{display:flex;justify-content:center;gap:6px;margin-top:8px;font:700 12.5px P}
+.crew span{background:#2c2f37;border-radius:8px;padding:3px 8px;color:#c9ced6}.crew span.me{background:#1b64da;color:#fff}
+.l .crew span{background:#eef0f3;color:#4b5260}.l .crew span.me{background:#1b64da;color:#fff}
+.row{padding:12px 0;border-bottom:1px solid #2c2f37}.l .row{border-color:#e6e8eb}
+.top{display:flex;align-items:baseline;gap:8px}
+.top .t{font:800 17px P}.top .n{font:800 18px P;letter-spacing:-.3px}.top .k{font:700 11.5px P;background:#2c2f37;border-radius:6px;padding:2px 6px;color:#c9ced6}
+.l .top .k{background:#eef0f3;color:#4b5260}
+.top .u{margin-left:auto;font:700 13px P;color:#9aa3ae}
+.ad{margin:4px 0 0 52px;font:500 13px P;color:#aeb6c0}.l .ad{color:#6b7380}
+.leg{margin:3px 0 0 52px;font:700 12.5px P;color:#6aa0ff}.l .leg{color:#1b64da}
+.warn{display:inline-flex;align-items:center;gap:5px;margin:6px 0 0 52px;background:#3a2d10;color:#ffd27a;border-radius:8px;padding:4px 9px;font:700 12.5px P}
+.l .warn{background:#fff4d6;color:#7a5300}
+.go{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0 52px}
+.go span{height:38px;border-radius:12px;display:grid;place-items:center;font:800 14px P}
+.tm{background:#3d5afe;color:#fff}.kk{background:#fee500;color:#191919}.nv{background:#03c75a;color:#fff}
+.ft{display:flex;justify-content:space-between;align-items:center;padding-top:10px;font:700 13.5px P;color:#c9ced6}.l .ft{color:#4b5260}
+.ft i{width:34px;height:34px;border-radius:11px;background:#2c2f37;display:grid;place-items:center;font-style:normal;font-size:16px}.l .ft i{background:#eef0f3}
+.done .top,.done .ad,.done .leg{opacity:.45}.done .top .n{text-decoration:line-through}
+/* B 컴팩트 */
+.c .row{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0}
+.c .row .t{font:800 15px P;grid-row:1/3;grid-column:1}.c .row .n{grid-column:2;grid-row:1}.c .row .s{grid-column:2;grid-row:2;min-width:0}.c .row .g{grid-column:3;grid-row:1/3}
+.c .row .n{font:800 16px P}.c .row .s{font:500 12px P;color:#aeb6c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .row .g{grid-row:1/3;display:flex;gap:5px}.c .row .g span{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:900 12px P}
+.c .row .s.w2{color:#ffd27a}
+.route{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.route span{height:40px;border-radius:12px;display:grid;place-items:center;font:800 13.5px P;background:#2c2f37;color:#f2f4f6}
+/* C 다음 현장 */
+.nx{background:#2c2f37;border-radius:20px;padding:14px;margin-top:12px}
+.nx .l1{display:flex;justify-content:space-between;font:700 12.5px P;color:#6aa0ff}.nx .l1 span{color:#9aa3ae}
+.nx .nm{font:800 22px P;margin-top:4px;letter-spacing:-.5px}.nx .ad{margin:4px 0 0}.nx .warn{margin:8px 0 0}
+.nx .go{margin:10px 0 0}.nx .go span{height:44px}
+.mini{display:flex;justify-content:space-between;align-items:center;padding:10px 4px 0;font:700 14px P}
+.mini small{display:block;font:600 12px P;color:#9aa3ae}
+.mini em{font-style:normal;font:700 13px P;color:#6aa0ff}
+</style></head><body><div class="board">
+
+<div class="col"><div class="cap">A. 지금 틀 다듬기<small>주검·보조를 따로 한 줄로 (잘림 없음) · 동 대신 실주소<br>구간 거리 파란 글씨 · 확실하지 않으면 노란 「⚠ 주소 확인」</small></div>
+<div class="home"><div class="w">
+<div class="hd"><span class="ar">‹</span><div class="hc"><b>12/1 (화) · 9조</b><span>2현장 6대 · 총 62.3km (복귀 26.3)</span></div><span class="ar">›</span></div>
+<div class="crew"><span class="me">주검 천○○</span><span>보조 김○○</span></div>
+<div class="row"><div class="top"><span class="t">10:00</span><span class="n">김해은혜학교</span><span class="k">정기</span><span class="u">2대</span></div>
+<div class="ad">김해시 화목동 ○○로 12</div><div class="leg">지사 → 30.8km · 35분</div>
+<div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="row"><div class="top"><span class="t">11:30</span><span class="n">스위트캐슬</span><span class="k">정기</span><span class="u">1대</span></div>
+<div class="ad">김해시 봉황동 ○○길 5</div><div class="leg">→ 5.2km · 9분</div>
+<div class="warn">⚠ 주소가 여러 곳 · 눌러서 확인</div>
+<div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="ft"><span>복귀 26.3km</span><i>↻</i></div>
+</div></div></div>
+
+<div class="col"><div class="cap">B. 한눈에 (컴팩트)<small>현장 한 줄씩 · 오른쪽 작은 티맵·카카오 버튼<br>현장이 많아도 위젯 하나에 다 들어감 · 아래 하루 경로 버튼</small></div>
+<div class="home"><div class="w c">
+<div class="hd"><span class="ar">‹</span><div class="hc"><b>12/1 (화) · 9조</b><span>주검 천○○ · 보조 김○○</span></div><span class="ar">›</span></div>
+<div class="row"><span class="t">10:00</span><span class="n">김해은혜학교</span><span class="g"><span class="tm">T</span><span class="kk">K</span></span><span class="s">화목동 · 정기 2대 · 지사→30.8km</span></div>
+<div class="row"><span class="t">11:30</span><span class="n">스위트캐슬</span><span class="g"><span class="tm">T</span><span class="kk">K</span></span><span class="s w2">⚠ 주소 확인 · 봉황동 · 정기 1대 · 5.2km</span></div>
+<div class="row done"><span class="t">14:00</span><span class="n">○○빌딩</span><span class="g"><span class="tm">T</span><span class="kk">K</span></span><span class="s">내외동 · 수시 3대 · 4.1km</span></div>
+<div class="route"><span>하루 경로 카카오</span><span>하루 경로 네이버</span></div>
+<div class="ft"><span>3현장 6대 · 총 62.3km</span><i>↻</i></div>
+</div></div></div>
+
+<div class="col"><div class="cap">C. 다음 현장 크게<small>지금 갈 곳 하나를 크게 + 큰 길안내 · 나머지는 작게<br>(시간 지나면 다음 현장으로 저절로 넘어감)</small></div>
+<div class="home"><div class="w">
+<div class="hd"><span class="ar">‹</span><div class="hc"><b>오늘 12/1 (화) · 9조</b><span>2현장 6대 · 총 62.3km</span></div><span class="ar">›</span></div>
+<div class="crew"><span class="me">주검 천○○</span><span>보조 김○○</span></div>
+<div class="nx"><div class="l1">다음 · 11:30 · 정기 1대<span>→ 5.2km · 9분</span></div><div class="nm">스위트캐슬</div>
+<div class="ad">김해시 봉황동 ○○길 5</div><div class="warn">⚠ 주소가 여러 곳 · 눌러서 확인</div>
+<div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="mini"><div><small>지난 · 10:00</small>김해은혜학교</div><em>지사→30.8km</em></div>
+<div class="ft"><span>복귀 26.3km</span><i>↻</i></div>
+</div></div></div>
+
+<div class="col"><div class="cap">A를 밝은 바탕으로<small>휴대폰을 밝은 모드로 쓰면 자동으로 이렇게<br>(어두운 모드면 왼쪽 A처럼)</small></div>
+<div class="home" style="background:radial-gradient(120% 80% at 30% 20%,#cfe0f5,#8aa3c2 70%)"><div class="w l">
+<div class="hd"><span class="ar">‹</span><div class="hc"><b>12/1 (화) · 9조</b><span>2현장 6대 · 총 62.3km (복귀 26.3)</span></div><span class="ar">›</span></div>
+<div class="crew"><span class="me">주검 천○○</span><span>보조 김○○</span></div>
+<div class="row"><div class="top"><span class="t">10:00</span><span class="n">김해은혜학교</span><span class="k">정기</span><span class="u">2대</span></div>
+<div class="ad">김해시 화목동 ○○로 12</div><div class="leg">지사 → 30.8km · 35분</div>
+<div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="row"><div class="top"><span class="t">11:30</span><span class="n">스위트캐슬</span><span class="k">정기</span><span class="u">1대</span></div>
+<div class="ad">김해시 봉황동 ○○길 5</div><div class="leg">→ 5.2km · 9분</div>
+<div class="warn">⚠ 주소가 여러 곳 · 눌러서 확인</div>
+<div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="ft"><span>복귀 26.3km</span><i>↻</i></div>
+</div></div></div>
+
+</div></body></html>
