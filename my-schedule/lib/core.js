@@ -1455,6 +1455,7 @@ async function statsPinOk_(pin, ctx) {
 }
 async function usageStats(pin, ctx) {
   if (!statsAdmin_(ctx && ctx.email)) {
+    if (!String(process.env.STATS_PIN || '').trim()) return { ok: false, denied: true, wrong: true, noPin: true, message: '서버에 담당자 비밀번호가 아직 없어요. Vercel 환경 변수 STATS_PIN 을 넣고 Redeploy 해 주세요.' };
     const ok = await statsPinOk_(pin, ctx);
     if (ok === 'locked') return { ok: false, denied: true, locked: true, message: '비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해 주세요.' };
     if (!ok) return { ok: false, denied: true, wrong: !!pin, message: pin ? '비밀번호가 맞지 않아요.' : '담당자 비밀번호를 넣어 주세요.' };
