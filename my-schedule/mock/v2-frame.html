@@ -1,0 +1,163 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>지금 틀 + 새 디자인</title>
+<style>
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_regular.otf");font-weight:400 500}
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_bold.otf");font-weight:600 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#d5d9de}
+body{font-family:P,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#17191c}
+:root{--b:#1b64da;--bs:#eaf1fd;--g:#f3f4f6;--m:#6b7380;--l:#e6e8eb;--r:#d23c45}
+.board{display:flex;gap:26px;padding:30px;align-items:flex-start;width:max-content}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;width:350px}
+.cap{font:800 17px P;color:#1d232b;text-align:center}.cap small{display:block;font:500 13px/1.5 P;color:#4b5562;margin-top:3px}
+.phone{width:350px;height:1180px;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 18px 40px rgba(20,26,34,.18)}
+.phone.s{height:760px}
+.sb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:600 12.5px P}
+.bd{flex:1;overflow:hidden;padding:0 18px}
+.tb{flex:none;height:62px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font:600 12px P;color:#a3aab4;border-top:1px solid var(--l)}
+.tb span{display:flex;flex-direction:column;align-items:center;gap:3px}.tb i{width:22px;height:22px;border-radius:7px;background:#e6e8eb}.tb .on{color:#17191c;font-weight:800}.tb .on i{background:#17191c}
+/* 머리 */
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0}
+.top .d{font:700 14px P;color:var(--m)}
+.mn{width:34px;height:34px;border-radius:50%;background:var(--g);display:grid;place-items:center;font:700 15px P}
+h1{font:800 24px/1.35 P;letter-spacing:-.6px;margin:12px 0 2px}h1 em{font-style:normal;color:var(--b)}
+/* 요일 */
+.wk{display:flex;gap:6px;margin:14px 0 0}
+.wk span{flex:1;height:60px;border-radius:16px;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 12px P;color:var(--m)}
+.wk span b{font:800 18px/1.15 P;color:#17191c}.wk span em{font-style:normal;font:600 11px P}
+.wk span.on{background:var(--b);color:#cfe0fb}.wk span.on b{color:#fff}.wk span.off b,.wk span.off em{color:var(--r)}
+/* 날 머리 */
+.dh{margin-top:18px;display:flex;justify-content:space-between;align-items:baseline}
+.dh b{font:800 20px P;letter-spacing:-.4px}.dh span{font:800 18px P;color:var(--b)}
+.crew{display:flex;gap:8px;margin-top:10px;align-items:center}
+.crew span{display:flex;align-items:center;gap:6px;background:var(--g);border-radius:12px;padding:8px 12px;font:800 15.5px P}
+.crew span i{font:800 11.5px P;font-style:normal;color:var(--m)}
+.crew span.me{background:var(--bs);color:var(--b)}.crew span.me i{color:var(--b)}
+.crew .ed{margin-left:auto;font:700 13.5px P;color:#17191c;background:#fff;border:1.5px solid var(--l);border-radius:12px;padding:7px 11px}
+.meta{font:500 13.5px P;color:var(--m);margin-top:8px}
+/* 경로 요약 */
+.rt{margin-top:14px;background:var(--g);border-radius:20px;padding:14px 16px}
+.rt .h{display:flex;justify-content:space-between;font:700 13.5px P;color:var(--m);margin-bottom:8px}
+.rt .ln{display:flex;align-items:center;gap:0;font:700 13px P}
+.rt .ln i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;font:800 11px P;font-style:normal}
+.rt .ln i.b{background:#17191c;border-radius:6px}
+.rt .ln u{flex:1;text-decoration:none;text-align:center;position:relative;color:var(--b);font:800 12px P;padding-bottom:12px}
+.rt .ln u::after{content:"";position:absolute;left:4px;right:4px;bottom:4px;height:4px;border-radius:2px;background:var(--b)}
+.rt .nm{display:flex;justify-content:space-between;font:600 12px P;color:var(--m);margin-top:4px}
+/* 현장 카드 */
+.sc{margin-top:12px;background:#fff;border:1.5px solid var(--l);border-radius:22px;padding:16px}
+.sc.now{border:2px solid var(--b);box-shadow:0 6px 18px rgba(27,100,218,.12)}
+.sc .l{display:flex;justify-content:space-between;align-items:center;font:700 13.5px P;color:var(--m)}
+.sc .l b{display:flex;align-items:center;gap:8px;color:#17191c;font:800 15px P}
+.sc .l b i{width:24px;height:24px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;font:800 12px P;font-style:normal}
+.sc .n{font:800 24px/1.25 P;letter-spacing:-.6px;margin-top:8px}
+.sc .k{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}.sc .k span{font:700 12px P;background:var(--g);border-radius:7px;padding:3px 8px;color:#4b5260}.sc .k span.b{background:var(--bs);color:var(--b)}
+.sc .a{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;background:var(--g);border-radius:12px;padding:10px 12px;font:600 14px P;color:#2d323a}
+.sc .a b{flex:none;font:700 12.5px P;background:#fff;border-radius:8px;padding:5px 9px}
+.sc .x{display:flex;gap:14px;margin-top:9px;font:700 13px P;color:var(--m)}.sc .x span.r{color:var(--r)}
+.go{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.go span{height:50px;border-radius:14px;display:grid;place-items:center;font:800 15px P}
+.tm{background:#3d5afe;color:#fff}.kk{background:#fee500;color:#191919}.nv{background:#03c75a;color:#fff}
+.seg{display:flex;align-items:center;gap:8px;margin:10px 0 0 6px;font:800 13px P;color:var(--b)}.seg::before{content:"";width:3px;height:22px;border-radius:2px;background:#c9dbf8}
+.seg small{font:600 12.5px P;color:var(--m)}
+/* 이번 주 */
+.ws{display:flex;gap:6px;margin-top:12px}.ws span{font:700 14px P;padding:7px 14px;border-radius:20px;background:var(--g);color:var(--m)}.ws span.on{background:var(--bs);color:var(--b)}
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.sum3 div{background:var(--g);border-radius:16px;padding:12px;text-align:center}.sum3 b{display:block;font:800 22px P}.sum3 span{font:600 12.5px P;color:var(--m)}
+.dl .h{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}.dl .h b{font:800 17px P}.dl .h span{font:700 13px P;color:var(--m)}
+.dl .h b.today{color:var(--b)}
+.dl .c{background:var(--g);border-radius:18px;padding:2px 14px}
+.dl .r{display:flex;justify-content:space-between;padding:11px 0;font:700 15.5px P}.dl .r+.r{border-top:1px solid var(--l)}.dl .r span{font:600 13.5px P;color:var(--m)}
+.tag{font:800 11.5px P;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px;background:#fff;color:var(--m)}.tag.b{background:var(--bs);color:var(--b)}
+/* 여비 */
+.mo{display:flex;gap:6px;margin-top:12px}.mo span{flex:1;height:46px;border-radius:14px;background:var(--g);display:grid;place-items:center;font:700 14.5px P;color:var(--m)}.mo span.on{background:#17191c;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.two span{height:50px;border-radius:14px;display:grid;place-items:center;font:800 14.5px P;background:var(--g)}.two span.p{background:var(--b);color:#fff}
+.home{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:600 13.5px P;color:var(--m)}.home b{color:#17191c;font:800 14.5px P}.home em{font-style:normal;font:700 12.5px P;background:var(--g);border-radius:8px;padding:5px 9px;color:#17191c}
+.td{margin-top:10px;background:var(--g);border-radius:20px;padding:12px 14px}
+.td .h{display:flex;align-items:center;gap:8px}.td .h b{font:800 19px P}.td .h b small{font:600 13px P;color:var(--m)}.td .h strong{margin-left:auto;font:900 17px P}.td .h em{font-style:normal;font:700 12.5px P;background:#fff;border-radius:8px;padding:5px 9px}
+.td .cr{font:700 13px P;color:var(--m);margin:6px 0 4px}.td .cr i{font-style:normal;color:var(--b)}
+.td .s{display:grid;grid-template-columns:20px 1fr auto;gap:2px 10px;align-items:center;padding:5px 0;font:700 14.5px P}
+.td .s i{width:20px;height:20px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;font:800 10.5px P;font-style:normal}.td .s i.b{background:#17191c;border-radius:6px}
+.td .s span{font:800 13px P;color:var(--b)}.td .s small{grid-column:2/4;font:500 12.5px P;color:var(--m)}
+.td.off{background:transparent;border:1.5px dashed var(--l);color:var(--r);font:800 16px P}
+/* 내 정보 */
+.fbr{margin-top:14px;display:flex;align-items:center;gap:12px;background:var(--bs);border-radius:18px;padding:14px}
+.fbr i{width:38px;height:38px;border-radius:11px;background:var(--b);flex:none}
+.fbr b{display:block;font:800 16px P;color:var(--b)}.fbr small{font:500 13px P;color:var(--m)}
+.li{margin-top:10px;background:var(--g);border-radius:18px;padding:0 14px}
+.li div{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font:700 15.5px P}.li div+div{border-top:1px solid var(--l)}
+.li div small{display:block;font:500 12.5px P;color:var(--m)}.li div em{font-style:normal;font:700 13px P;background:#fff;border-radius:10px;padding:7px 11px}
+.ver{text-align:center;font:500 12.5px P;color:var(--m);margin-top:14px;line-height:1.6}
+</style></head><body><div class="board">
+
+<div class="col"><div class="cap">① 오늘 (지금 틀 그대로)<small>순서는 지금과 같음: 요일 → 날 제목 → 주검·보조 → 경로 → 현장 카드<br>지금 갈 현장 카드는 파란 테두리 · 길안내 3개 같은 크기</small></div>
+<div class="phone"><div class="sb"><span>08:41</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d">경남동부지사 일정표</span><span class="mn">☾</span></div>
+<h1><em>승돌이</em> 님 일정</h1>
+<div class="wk"><span>월<b>23</b><em>1곳</em></span><span>화<b>24</b><em>2곳</em></span><span class="on">수<b>25</b><em>2곳</em></span><span>목<b>26</b><em>3곳</em></span><span class="off">금<b>27</b><em>휴가</em></span></div>
+<div class="dh"><b>11/25 수 · 2곳 3대</b><span>28.3km</span></div>
+<div class="crew"><span class="me"><i>주검</i>승돌이</span><span><i>보조</i>윤서준</span><span class="ed">✎ 고치기</span></div>
+<p class="meta">2조 · 정기 3대 · 카카오 추천경로 기준</p>
+<div class="rt"><div class="h"><span>오늘 경로</span><span>지사 → 1 → 2 → 지사</span></div>
+<div class="ln"><i class="b">지</i><u>9.8km</u><i>1</i><u>12.4km</u><i>2</i><u>6.1km</u><i class="b">지</i></div>
+<div class="nm"><span>출발</span><span>오주하이츠</span><span>대방빌딩</span><span>복귀</span></div></div>
+<div class="sc now"><div class="l"><b><i>1</i>09:30</b><span>지사에서 9.8km · 20분</span></div><div class="n">오주하이츠</div>
+<div class="k"><span class="b">정기</span><span>1대</span><span>MRL</span></div>
+<div class="a"><span>경남 창녕군 창녕읍 말흘5길 63</span><b>복사</b></div>
+<div class="x"><span>위치 고치기</span><span class="r">틀림 신고</span><span>호기별 보기</span></div>
+<div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="seg">12.4km<small>18분</small></div>
+<div class="sc"><div class="l"><b><i>2</i>13:30</b><span>2대</span></div><div class="n">대방빌딩</div>
+<div class="k"><span class="b">정기</span><span>2대</span><span>MR 1 · MRL 1</span></div>
+<div class="a"><span>경남 창원시 성산구 가양로136번길 24</span><b>복사</b></div>
+<div class="x"><span>위치 고치기</span><span class="r">틀림 신고</span><span>호기별 보기</span></div>
+<div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="seg">6.1km<small>12분 · 지사 복귀</small></div>
+</div><div class="tb"><span class="on"><i></i>오늘</span><span><i></i>이번 주</span><span><i></i>여비입력</span><span><i></i>내 정보</span></div></div></div>
+
+<div class="col"><div class="cap">② 이번 주<small>이번 주 ↔ 다음 주 · 위에 한 주 합계 3칸<br>날마다 회색 묶음 칸 · 오늘은 파랑 · 휴가는 빨강</small></div>
+<div class="phone s"><div class="sb"><span>18:20</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d">경남동부지사 일정표</span><span class="mn">☾</span></div>
+<h1>이번 주</h1>
+<div class="ws"><span class="on">이번 주 11/23~27</span><span>다음 주</span></div>
+<div class="sum3"><div><b>8곳</b><span>현장</span></div><div><b>14대</b><span>승강기</span></div><div><b>4일</b><span>근무</span></div></div>
+<div class="dl">
+<div class="h"><b>월 23</b><span>1곳 4대 · 주검</span></div><div class="c"><div class="r"><div>한빛아파트<span class="tag">정기</span></div><span>09:30 · 4대</span></div></div>
+<div class="h"><b class="today">수 25 · 오늘</b><span>2곳 3대 · 주검</span></div><div class="c"><div class="r"><div>오주하이츠<span class="tag">정기</span></div><span>09:30 · 1대</span></div><div class="r"><div>대방빌딩<span class="tag">정기</span></div><span>13:30 · 2대</span></div></div>
+<div class="h"><b>목 26</b><span>3곳 5대 · 보조</span></div><div class="c"><div class="r"><div>가음정프라자<span class="tag b">수시</span></div><span>09:00 · 2대</span></div><div class="r"><div>상남상가<span class="tag">정기</span></div><span>11:00 · 1대</span></div></div>
+<div class="h"><b style="color:var(--r)">금 27 · 휴가</b><span></span></div>
+</div>
+</div><div class="tb"><span><i></i>오늘</span><span class="on"><i></i>이번 주</span><span><i></i>여비입력</span><span><i></i>내 정보</span></div></div></div>
+
+<div class="col"><div class="cap">③ 여비입력<small>지난달·이번 달 · 전체 복사와 지난 일정표 올리기<br>날짜 칸마다 구간 km · 실주소 · 하루 복사</small></div>
+<div class="phone s"><div class="sb"><span>18:25</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d">카카오 길찾기(추천경로) 기준</span><span class="mn">☾</span></div>
+<h1>여비입력</h1>
+<div class="mo"><span class="on">지난달 11월</span><span>이번 달 12월</span></div>
+<div class="two"><span class="p">11월 전체 복사</span><span>지난 일정표 올리기</span></div>
+<div class="home"><span>출발·복귀 <b>경남동부지사</b></span><em>주소 복사</em></div>
+<div class="td"><div class="h"><b>3 <small>(월) · 2곳 3대</small></b><strong>26.7km</strong><em>복사</em></div>
+<div class="cr"><i>주검</i> 승돌이 · 보조 윤서준</div>
+<div class="s"><i>1</i>두산아파트<span>4.8km</span><small>창원시 성산구 창원대로780번길 23</small></div>
+<div class="s"><i>2</i>대방온천상가<span>4.0km</span><small>창원시 성산구 가양로136번길 24</small></div>
+<div class="s"><i class="b">지</i>복귀<span>17.9km</span></div></div>
+<div class="td"><div class="h"><b>4 <small>(화) · 1곳 2대</small></b><strong>14.0km</strong><em>복사</em></div>
+<div class="cr">주검 김○○ · <i>보조</i> 승돌이</div>
+<div class="s"><i>1</i>한빛아파트<span>7.0km</span><small>창원시 의창구 …</small></div>
+<div class="s"><i class="b">지</i>복귀<span>7.0km</span></div></div>
+<div class="td off">6 (목) · 휴가</div>
+</div><div class="tb"><span><i></i>오늘</span><span><i></i>이번 주</span><span class="on"><i></i>여비입력</span><span><i></i>내 정보</span></div></div></div>
+
+<div class="col"><div class="cap">④ 내 정보<small>의견 보내기 맨 위 · 나머지는 회색 묶음 칸<br>버전·안내 글은 맨 아래 작게</small></div>
+<div class="phone s"><div class="sb"><span>18:30</span><span>5G</span></div><div class="bd">
+<div class="top"><span class="d">경남동부지사</span><span class="mn">☾</span></div>
+<h1>승돌이 님</h1>
+<div class="fbr"><i></i><div><b>의견·오류 보내기</b><small>불편한 점, 틀린 주소, 바라는 기능</small></div></div>
+<div class="li">
+<div><span>화면 밝기<small>밝게</small></span><em>어둡게 보기</em></div>
+<div><span>홈 화면 위젯<small>첫 화면에서 오늘 현장·길안내</small></span><em>추가</em></div>
+<div><span>지사 일정표<small>11/23~27 · 12/2 오후 3:10 올림</small></span><em>바꾸기</em></div>
+<div><span>업데이트 내역<small>최근: 의견 보내기 추가</small></span><em>보기</em></div>
+</div>
+<p class="ver">한국승강기안전공단 공식 앱이 아니에요.<br>조합원의 업무를 돕기 위해 개인이 만든 앱이에요.<br><br>화면 3.41 · 앱 2.8 · 서버 3.7</p>
+</div><div class="tb"><span><i></i>오늘</span><span><i></i>이번 주</span><span><i></i>여비입력</span><span class="on"><i></i>내 정보</span></div></div></div>
+
+</div></body></html>
