@@ -1,0 +1,108 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>의견 보내기 시안</title><link rel="stylesheet" href="redesign.css"><style>
+.pg{font:800 26px/1.3 P;letter-spacing:-.6px;margin:14px 0 14px}
+.card{background:var(--well);border-radius:20px;padding:4px 16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .ic{width:36px;height:36px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:none}
+.row .ic svg{width:20px;height:20px;color:var(--sub)}
+.row div{flex:1}.row b{display:block;font:700 16.5px P}.row span{display:block;font:500 13.5px P;color:var(--sub);margin-top:1px}
+.row .ch{color:var(--mute);font:600 18px P}
+.row.hl .ic{background:var(--accent)}.row.hl .ic svg{color:#fff}.row.hl b{color:var(--accent)}
+.ver{text-align:center;font:500 13px P;color:var(--mute);margin-top:8px}
+.sheetbg{position:absolute;inset:0;background:rgba(25,31,40,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px 22px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.st{font:800 21px P;display:block;margin-bottom:4px}.ss{font:500 14px P;color:var(--sub);margin:0 0 14px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.kinds span{height:46px;border-radius:12px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 15.5px P;color:var(--sub)}
+.kinds span.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.ta{border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;font:500 16px/1.5 P;min-height:104px;color:var(--ink)}
+.ta i{display:inline-block;width:2px;height:19px;background:var(--accent);vertical-align:-4px;margin-left:1px}
+.lab{font:700 13.5px P;color:var(--sub);margin:12px 0 6px;display:block}
+.inp{height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;display:flex;align-items:center;font:500 16px P;color:var(--mute)}
+.auto{background:var(--well);border-radius:12px;padding:10px 12px;margin-top:12px;font:500 13.5px/1.55 P;color:var(--sub)}
+.auto b{color:var(--ink);font-weight:700}
+.send{height:54px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font:800 17px P;margin-top:14px}
+/* 현장 카드 */
+.sc{background:var(--well);border-radius:22px;padding:16px 18px}
+.sc .n{font:800 23px/1.3 P;letter-spacing:-.5px}.sc .m{font:500 15px P;color:var(--sub);margin-top:4px}
+.sc .ad{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:500 14.5px P;color:var(--sub)}
+.sc .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sc .acts span{height:38px;border-radius:19px;padding:0 13px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;gap:6px;font:700 14px P;color:var(--sub)}
+.sc .acts span.rp{border-color:#f1c4c5;color:#c4373b}
+.why{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.why span{height:50px;border-radius:12px;border:1.5px solid var(--line);display:flex;align-items:center;padding:0 14px;font:700 16px P;color:var(--sub)}
+.why span.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.done{position:absolute;left:20px;right:20px;bottom:84px;background:var(--ink);color:#fff;border-radius:14px;padding:13px 16px;font:600 15px P}
+/* 받은 의견 */
+.sh{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.sh span{height:34px;border-radius:17px;padding:0 12px;display:flex;align-items:center;font:700 13.5px P;border:1.5px solid var(--line);color:var(--sub)}
+.sh span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.sh span em{font-style:normal;margin-left:4px;opacity:.7}
+.fb{border-bottom:1px solid var(--line);padding:12px 0}
+.fb .hd{display:flex;align-items:center;gap:6px;font:600 13px P;color:var(--sub)}
+.fb .k{font:800 12px P;border-radius:6px;padding:2px 7px}
+.k.bug{background:#fdecec;color:#c4373b}.k.loc{background:var(--amber-soft);color:var(--amber)}.k.idea{background:var(--accent-soft);color:var(--accent)}
+.fb p{font:500 15.5px/1.5 P;margin:6px 0 4px}
+.fb .ft{display:flex;justify-content:space-between;align-items:center;font:500 12.5px P;color:var(--mute)}
+.fb .ok{height:30px;border-radius:8px;padding:0 10px;display:flex;align-items:center;font:700 13px P;border:1.5px solid var(--line);color:var(--sub)}
+.fb.closed p,.fb.closed .hd{opacity:.5}.fb.closed .ok{background:var(--well);border-color:var(--well)}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.cnt div{background:var(--well);border-radius:14px;padding:10px 12px}.cnt b{display:block;font:800 22px P}.cnt span{font:600 12.5px P;color:var(--sub)}
+</style></head>
+<body><div class="board">
+
+<div class="col"><div class="cap">1. 내 정보에 「의견·오류 보내기」<small>맨 위에 눈에 띄게 한 줄</small></div>
+<div class="phone"><div class="sb"><span>14:20</span><span>5G</span></div><div class="scroll">
+<div class="pg">내 정보</div>
+<div class="card">
+<div class="row hl"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><b>의견·오류 보내기</b><span>불편한 점, 틀린 주소, 바라는 기능</span></div><span class="ch">›</span></div>
+</div>
+<div class="card">
+<div class="row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><b>김민준</b><span>경남동부지사</span></div><span class="ch">›</span></div>
+<div class="row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div><b>업데이트 내역</b><span>최근: 여비입력 월 합계 빼기</span></div><span class="ch">›</span></div>
+<div class="row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div><b>최신 버전 확인</b><span>앱 2.8 · 화면 3.39</span></div><span class="ch">›</span></div>
+</div>
+<p class="ver">화면 3.39</p>
+</div>
+<div class="tabs t4" style="grid-template-columns:repeat(4,1fr)"><div>오늘</div><div>이번 주</div><div>여비입력</div><div class="on">내 정보</div></div></div></div>
+
+<div class="col"><div class="cap">2. 보내기 창<small>종류 고르고 한두 줄 · 나머지는 자동</small></div>
+<div class="phone"><div class="sb"><span>14:21</span><span>5G</span></div><div class="scroll"><div class="pg">내 정보</div></div>
+<div class="sheetbg"></div>
+<div class="sheet"><div class="grab"></div>
+<b class="st">의견·오류 보내기</b><p class="ss">담당자가 모아 보고 고쳐요. 고친 건 「업데이트 내역」에 올려요.</p>
+<div class="kinds"><span class="on">오류</span><span>주소 틀림</span><span>바라는 기능</span><span>기타</span></div>
+<div class="ta">여비입력에서 지난달 버튼 누르면 하얀 화면만 나와요<i></i></div>
+<span class="lab">답을 받고 싶으면 이름 (안 써도 돼요)</span>
+<div class="inp">예: 김민준</div>
+<div class="auto">함께 보내는 것: <b>경남동부지사 · 안드로이드 앱 2.8 · 화면 3.39 · 여비입력 화면</b></div>
+<div class="send">보내기</div>
+</div></div></div>
+
+<div class="col"><div class="cap">3. 현장 카드에서 「위치 틀림」<small>주소가 이상할 때 바로 · 두 번 눌러 끝</small></div>
+<div class="phone"><div class="sb"><span>09:05</span><span>5G</span></div><div class="scroll" style="padding-top:14px">
+<div class="sc"><div class="n">오주하이츠</div><div class="m">정기 · 2대 · 창녕읍</div>
+<div class="ad"><span>경남 창녕군 창녕읍 화왕산로 114</span></div>
+<div class="acts"><span>위치 고치기</span><span class="rp">위치 틀림 신고</span></div></div>
+</div>
+<div class="sheetbg"></div>
+<div class="sheet"><div class="grab"></div>
+<b class="st">어디가 틀렸나요?</b><p class="ss">오주하이츠 · 경남 창녕군 창녕읍 화왕산로 114</p>
+<div class="why"><span class="on">다른 건물이 나와요</span><span>주소는 맞는데 지도 핀이 엉뚱해요</span><span>주소가 안 나와요</span></div>
+<div class="inp">맞는 주소를 알면 적어 주세요 (선택)</div>
+<div class="send">신고하기</div>
+</div></div></div>
+
+<div class="col"><div class="cap">4. 담당자: 이용 현황 → 받은 의견<small>비밀번호로 들어가는 그 화면 아래</small></div>
+<div class="phone"><div class="sb"><span>18:10</span><span>5G</span></div><div class="scroll">
+<div class="pg">받은 의견</div>
+<div class="cnt"><div><b>12</b><span>이번 주</span></div><div><b>5</b><span>처리 안 함</span></div><div><b>3</b><span>주소 틀림</span></div></div>
+<div class="sh"><span class="on">전체<em>12</em></span><span>오류<em>4</em></span><span>주소<em>3</em></span><span>기능<em>4</em></span><span>처리함</span></div>
+<div class="fb"><div class="hd"><span class="k bug">오류</span>경남동부지사 · 앱 2.8 · 여비입력</div><p>여비입력에서 지난달 버튼 누르면 하얀 화면만 나와요</p><div class="ft"><span>오늘 14:21 · 김민준</span><span class="ok">처리함으로</span></div></div>
+<div class="fb"><div class="hd"><span class="k loc">주소 틀림</span>경남동부지사 · 다른 건물</div><p>오주하이츠 → 화왕산로 114 로 나옴<br>맞는 주소: 창녕읍 말흘5길 63</p><div class="ft"><span>오늘 09:05</span><span class="ok">처리함으로</span></div></div>
+<div class="fb"><div class="hd"><span class="k idea">바라는 기능</span>고양파주지사 · 아이폰</div><p>다음 주 일정 올라오면 알림 왔으면 좋겠어요</p><div class="ft"><span>어제 17:40 · 윤서준</span><span class="ok">처리함으로</span></div></div>
+<div class="fb closed"><div class="hd"><span class="k idea">바라는 기능</span>수원지사 · 앱 2.8</div><p>여비입력 월 합계 빼 주세요</p><div class="ft"><span>11/30 · 처리함</span><span class="ok">처리함 ✓</span></div></div>
+</div></div></div>
+
+</div></body></html>
