@@ -1,0 +1,145 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>시안 2 · 지도·경로 중심 더 보기</title>
+<style>
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_regular.otf");font-weight:400 500}
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_bold.otf");font-weight:600 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfd3d8}
+body{font-family:P,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#15191e}
+.board{display:flex;gap:30px;padding:30px;align-items:flex-start;width:max-content}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;width:360px}
+.cap{font:800 18px P;color:#1d232b;text-align:center}
+.cap small{display:block;font:500 13.5px/1.5 P;color:#4b5562;margin-top:3px}
+.phone{width:360px;height:760px;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 44px rgba(20,26,34,.2);background:#eef1ec}
+.sb{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px P;position:relative;z-index:3}
+.tb{flex:none;height:64px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font:600 12px P;background:#fff;color:#a0a8b2;border-top:1px solid #eef0f2;position:relative;z-index:4;margin-top:auto}
+.tb .on{color:#15191e;font-weight:800}
+.map{position:absolute;left:0;right:0;top:0}
+.chip{position:absolute;top:42px;left:14px;right:14px;z-index:2;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;gap:8px;font:700 15px P}
+.chip .d{display:flex;gap:4px;margin-left:auto}
+.chip .d span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 13px P;color:#5b6470;background:#f1f3f5}
+.chip .d span.on{background:#15191e;color:#fff}
+.sheet{position:absolute;left:0;right:0;bottom:64px;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.1);z-index:2}
+.grab{width:38px;height:5px;border-radius:3px;background:#dde1e6;margin:0 auto 12px}
+.crew{display:flex;gap:6px;align-items:center;margin-bottom:12px;font:700 13.5px P}
+.crew span{padding:5px 10px;border-radius:8px;background:#f1f3f5}.crew span.me{background:#0e9f6e;color:#fff}
+.crew em{font-style:normal;margin-left:auto;color:#5b6470;font-weight:700}
+.ft{display:grid;grid-template-columns:14px 1fr auto;gap:4px 12px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;border:3px solid #15191e}.dot.to{background:#0e9f6e;border-color:#0e9f6e}.dot.sq{border-radius:3px}
+.vl{width:2px;height:20px;background:#dde1e6;margin-left:5px}
+.ft b{font:700 16px P}.ft b small{font:600 12.5px P;color:#5b6470;margin-left:4px}.ft>small{font:500 13px P;color:#5b6470}
+.ft em{font-style:normal;font:800 14px P;color:#0e9f6e}
+.addr{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0 26px;font:500 13.5px P;color:#5b6470}
+.addr span.cp{font:700 12.5px P;color:#15191e;background:#f1f3f5;border-radius:8px;padding:4px 9px}
+.go{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px;margin-top:12px}
+.go span{height:50px;border-radius:14px;display:grid;place-items:center;font:800 15.5px P}
+.go .main{background:#15191e;color:#fff}.kk{background:#fee500;color:#191919}.nv{background:#03c75a;color:#fff}
+.nx{display:flex;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid #eef0f2;font:600 14px P;color:#5b6470}
+.nx b{color:#15191e}
+/* 펼친 시트 */
+.full{top:150px}
+.full h3{display:flex;justify-content:space-between;align-items:baseline;font:800 19px P;margin-bottom:10px}
+.full h3 span{font:700 14px P;color:#5b6470}
+.leg{display:grid;grid-template-columns:22px 1fr auto;gap:2px 12px;padding:2px 0}
+.leg .pin{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11.5px P;color:#fff;background:#0e9f6e}
+.leg .pin.b{background:#15191e;border-radius:6px}
+.leg b{font:700 16px P}.leg b small{font:600 12.5px P;color:#5b6470;margin-left:4px}
+.leg .t{font:600 13px P;color:#5b6470;text-align:right}
+.leg .a{grid-column:2/4;font:500 13px P;color:#5b6470}
+.leg .km{grid-column:2/4;font:800 13px P;color:#0e9f6e;padding:6px 0 8px;display:flex;gap:8px;align-items:center}
+.leg .km::before{content:"";width:2px;height:18px;background:#cfe9dd;margin-left:-23px;margin-right:12px}
+.mini3{display:flex;gap:6px;margin:2px 0 6px}.mini3 span{height:30px;border-radius:9px;padding:0 10px;display:grid;place-items:center;font:800 12.5px P}
+.mini3 .main{background:#15191e;color:#fff}
+.sum{display:flex;justify-content:space-between;border-top:2px solid #15191e;padding-top:9px;margin-top:4px;font:700 14px P;color:#5b6470}.sum b{font:900 20px P;color:#15191e}
+.ed{font:700 13px P;color:#15191e;background:#f1f3f5;border-radius:8px;padding:5px 10px}
+/* 주간·여비 목록 */
+.pg{padding:8px 18px 0;overflow:hidden;flex:1}
+.pg h2{font:800 24px P;letter-spacing:-.5px;margin:6px 0 2px}
+.pg .s{font:600 14px P;color:#5b6470;margin-bottom:12px}
+.day{background:#fff;border-radius:18px;padding:12px;display:grid;grid-template-columns:86px 1fr;gap:12px;margin-bottom:8px;align-items:center}
+.day.today{box-shadow:0 0 0 2px #0e9f6e}
+.day svg{width:86px;height:70px;border-radius:12px;background:#e8ece4}
+.day .h{display:flex;justify-content:space-between;align-items:baseline}
+.day .h b{font:800 16px P}.day .h em{font-style:normal;font:800 15px P}
+.day .n{font:600 13.5px/1.45 P;color:#5b6470;margin-top:3px}
+.day .r{display:flex;gap:6px;margin-top:6px;font:700 12px P}
+.day .r span{background:#f1f3f5;border-radius:6px;padding:2px 7px;color:#5b6470}.day .r span.g{background:#e3f5ec;color:#0a7a54}
+.day.off{background:transparent;border:1.5px dashed #c9cfd6;grid-template-columns:1fr}
+.day.off b{font:800 16px P;color:#c4373b}
+.tot{background:#15191e;color:#fff;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tot span{font:600 13.5px P;color:#aab3bd}.tot b{font:900 26px P}
+.cpy{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.cpy span{height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;font:800 14px P}
+.cpy span.main{background:#0e9f6e;color:#fff}
+</style></head><body><div class="board">
+
+<!-- ① 오늘: 기본 -->
+<div class="col"><div class="cap">① 오늘 · 출발 전<small>위: 오늘 경로 그림 · 요일 칸으로 다른 날 바로<br>아래 카드: 지금 갈 곳 하나 + 큰 길안내</small></div>
+<div class="phone"><div class="sb"><span>08:41</span><span>5G</span></div>
+<svg class="map" width="360" height="460" viewBox="0 0 360 460" aria-hidden="true">
+<rect width="360" height="460" fill="#e8ece4"/>
+<g stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 320 C 80 300, 140 350, 370 270"/><path d="M60 -10 L 110 470"/><path d="M-10 170 L 370 210"/><path d="M250 -10 C 230 140, 300 280, 260 470"/></g>
+<g fill="#d7e3cf"><rect x="150" y="230" width="70" height="50" rx="8"/><rect x="20" y="80" width="60" height="40" rx="8"/><rect x="280" y="320" width="70" height="60" rx="8"/></g>
+<path d="M90 350 C 120 280, 170 250, 200 190" stroke="#0e9f6e" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M200 190 C 230 150, 270 140, 290 130" stroke="#15191e" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+<path d="M290 130 C 300 190, 220 280, 90 350" stroke="#9aa3ad" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+<g font-family="P" font-weight="800" text-anchor="middle"><circle cx="90" cy="350" r="14" fill="#15191e"/><text x="90" y="355" font-size="13" fill="#fff">지</text>
+<circle cx="200" cy="190" r="16" fill="#0e9f6e" stroke="#fff" stroke-width="4"/><text x="200" y="195" font-size="14" fill="#fff">1</text>
+<circle cx="290" cy="130" r="14" fill="#fff" stroke="#15191e" stroke-width="3"/><text x="290" y="135" font-size="13" fill="#15191e">2</text>
+<rect x="208" y="226" width="74" height="24" rx="12" fill="#fff"/><text x="245" y="243" font-size="12.5" fill="#0e9f6e">9.8km</text></g>
+</svg>
+<div class="chip">11/25 수 · 2현장<div class="d"><span>월</span><span>화</span><span class="on">수</span><span>목</span><span>금</span></div></div>
+<div class="sheet"><div class="grab"></div>
+<div class="crew"><span class="me">주검 승돌이</span><span>보조 윤서준</span><em>총 28.3km</em></div>
+<div class="ft"><i class="dot sq"></i><b>경남동부지사</b><small>08:50</small><i class="vl"></i><span></span><em>9.8km · 20분</em><i class="dot to"></i><b>오주하이츠<small>정기 1대</small></b><small>09:30</small></div>
+<div class="addr"><span>창녕군 창녕읍 말흘5길 63</span><span class="cp">복사</span></div>
+<div class="go"><span class="main">티맵 길안내</span><span class="kk">카카오</span><span class="nv">네이버</span></div>
+<div class="nx"><span>다음 <b>대방빌딩</b> 13:30</span><span>12.4km ›</span></div>
+</div>
+<div class="tb"><span class="on">오늘</span><span>이번 주</span><span>여비입력</span><span>내 정보</span></div></div></div>
+
+<!-- ② 오늘: 카드를 끌어올림 -->
+<div class="col"><div class="cap">② 카드를 위로 끌어올리면<small>하루 전체 경로가 순서대로 · 구간마다 거리·시간<br>고치기·주소 복사·길안내가 현장마다</small></div>
+<div class="phone"><div class="sb"><span>08:42</span><span>5G</span></div>
+<svg class="map" width="360" height="200" viewBox="0 0 360 200" aria-hidden="true"><rect width="360" height="200" fill="#e8ece4"/><g stroke="#fff" stroke-width="9" fill="none"><path d="M-10 150 C 90 130,160 170,370 110"/><path d="M60 -10 L 100 210"/></g>
+<path d="M70 160 C 110 110,160 100,200 80" stroke="#0e9f6e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M200 80 C 240 60,270 60,290 58" stroke="#15191e" stroke-width="3.5" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/>
+<g font-family="P" font-weight="800" text-anchor="middle" font-size="12"><circle cx="70" cy="160" r="12" fill="#15191e"/><text x="70" y="164" fill="#fff">지</text><circle cx="200" cy="80" r="13" fill="#0e9f6e"/><text x="200" y="84" fill="#fff">1</text><circle cx="290" cy="58" r="12" fill="#fff" stroke="#15191e" stroke-width="3"/><text x="290" y="62" fill="#15191e">2</text></g></svg>
+<div class="sheet full"><div class="grab"></div>
+<h3>11/25 수 · 2현장 3대<span class="ed">✎ 고치기</span></h3>
+<div class="crew"><span class="me">주검 승돌이</span><span>보조 윤서준</span></div>
+<div class="leg"><i class="pin b">지</i><b>경남동부지사</b><span class="t">08:50 출발</span></div>
+<div class="leg"><span></span><div class="km">9.8km · 20분</div></div>
+<div class="leg"><i class="pin">1</i><b>오주하이츠<small>정기 1대</small></b><span class="t">09:30</span><div class="a">창녕군 창녕읍 말흘5길 63 · 복사</div></div>
+<div class="leg"><span></span><div class="mini3"><span class="main">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="leg"><span></span><div class="km">12.4km · 18분</div></div>
+<div class="leg"><i class="pin">2</i><b>대방빌딩<small>정기 2대</small></b><span class="t">13:30</span><div class="a">창원시 성산구 가양로136번길 24 · 복사</div></div>
+<div class="leg"><span></span><div class="km">6.1km · 12분</div></div>
+<div class="leg"><i class="pin b">지</i><b>지사 복귀</b><span class="t"></span></div>
+<div class="sum"><span>오늘 총 이동</span><b>28.3km</b></div>
+</div>
+<div class="tb"><span class="on">오늘</span><span>이번 주</span><span>여비입력</span><span>내 정보</span></div></div></div>
+
+<!-- ③ 이번 주 -->
+<div class="col"><div class="cap">③ 이번 주<small>요일마다 작은 경로 그림 · 현장 수·대수·거리<br>누르면 그날 「오늘」 화면으로</small></div>
+<div class="phone"><div class="sb"><span>08:43</span><span>5G</span></div>
+<div class="pg"><h2>이번 주</h2><p class="s">11/23 ~ 11/27 · 9현장 15대 · 104.6km</p>
+<div class="day"><svg viewBox="0 0 86 70"><path d="M14 56 C 30 30,50 24,72 14" stroke="#9aa3ad" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="14" cy="56" r="6" fill="#15191e"/><circle cx="72" cy="14" r="6" fill="#9aa3ad"/></svg><div><div class="h"><b>월 23</b><em>18.2km</em></div><div class="n">한빛아파트</div><div class="r"><span>정기 4대</span></div></div></div>
+<div class="day"><svg viewBox="0 0 86 70"><path d="M14 56 C 20 30,40 40,46 20 S 70 30,74 50" stroke="#9aa3ad" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="14" cy="56" r="6" fill="#15191e"/><circle cx="46" cy="20" r="6" fill="#9aa3ad"/><circle cx="74" cy="50" r="6" fill="#9aa3ad"/></svg><div><div class="h"><b>화 24</b><em>31.5km</em></div><div class="n">상남상가 · 중앙타워</div><div class="r"><span>정기 3대</span><span>수시 1대</span></div></div></div>
+<div class="day today"><svg viewBox="0 0 86 70"><path d="M14 56 C 26 36,38 32,48 26" stroke="#0e9f6e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 26 C 60 18,68 16,74 14" stroke="#15191e" stroke-width="3" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="14" cy="56" r="6" fill="#15191e"/><circle cx="48" cy="26" r="6" fill="#0e9f6e"/><circle cx="74" cy="14" r="6" fill="#fff" stroke="#15191e" stroke-width="2"/></svg><div><div class="h"><b>수 25 · 오늘</b><em>28.3km</em></div><div class="n">오주하이츠 · 대방빌딩</div><div class="r"><span class="g">주검</span><span>정기 3대</span></div></div></div>
+<div class="day"><svg viewBox="0 0 86 70"><path d="M14 56 C 30 50,50 50,72 36" stroke="#9aa3ad" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="14" cy="56" r="6" fill="#15191e"/><circle cx="72" cy="36" r="6" fill="#9aa3ad"/></svg><div><div class="h"><b>목 26</b><em>26.6km</em></div><div class="n">가음정프라자 외 2곳</div><div class="r"><span>보조</span><span>정기 5대</span></div></div></div>
+<div class="day off"><b>금 27 · 휴가</b></div>
+</div>
+<div class="tb"><span>오늘</span><span class="on">이번 주</span><span>여비입력</span><span>내 정보</span></div></div></div>
+
+<!-- ④ 여비입력 -->
+<div class="col"><div class="cap">④ 여비입력<small>날짜마다 작은 경로 그림과 그날 거리<br>하루 복사 · 한 달 복사 버튼 (월 합계는 지금처럼 없음)</small></div>
+<div class="phone"><div class="sb"><span>08:44</span><span>5G</span></div>
+<div class="pg"><h2>여비입력 · 11월</h2><p class="s">카카오 길찾기(추천경로) 기준</p>
+<div class="cpy"><span class="main">11월 전체 복사</span><span>지난 일정표 올리기</span></div>
+<div class="day"><svg viewBox="0 0 86 70"><path d="M14 56 C 30 30,50 24,72 14" stroke="#0e9f6e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="14" cy="56" r="6" fill="#15191e"/><circle cx="72" cy="14" r="6" fill="#0e9f6e"/></svg><div><div class="h"><b>3 (월)</b><em>26.7km</em></div><div class="n">지사 → 두산아파트 → 대방온천상가 → 지사</div><div class="r"><span class="g">주검</span><span>복사</span></div></div></div>
+<div class="day"><svg viewBox="0 0 86 70"><path d="M14 56 C 20 30,40 40,46 20 S 70 30,74 50" stroke="#0e9f6e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="14" cy="56" r="6" fill="#15191e"/><circle cx="46" cy="20" r="6" fill="#0e9f6e"/><circle cx="74" cy="50" r="6" fill="#0e9f6e"/></svg><div><div class="h"><b>4 (화)</b><em>31.5km</em></div><div class="n">지사 → 상남상가 → 중앙타워 → 지사</div><div class="r"><span>보조</span><span>복사</span></div></div></div>
+<div class="day"><svg viewBox="0 0 86 70"><path d="M14 56 C 30 50,50 50,72 36" stroke="#0e9f6e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="14" cy="56" r="6" fill="#15191e"/><circle cx="72" cy="36" r="6" fill="#0e9f6e"/></svg><div><div class="h"><b>5 (수)</b><em>14.0km</em></div><div class="n">지사 → 한빛아파트 → 지사</div><div class="r"><span class="g">주검</span><span>복사</span></div></div></div>
+<div class="day off"><b>6 (목) · 휴가</b></div>
+</div>
+<div class="tb"><span>오늘</span><span>이번 주</span><span class="on">여비입력</span><span>내 정보</span></div></div></div>
+
+</div></body></html>
