@@ -2786,7 +2786,7 @@ function pickAlt(q) {
     <p class="ed-sub">같은 이름의 건물이 여러 곳이에요. 실제 현장 주소를 눌러 주세요.<br><b>${esc(LINK ? LINK.b : '')} 모두에게</b> 저장돼요.</p>
     ${g.alts.map(x => (typeof x === 'string' ? { a: x, n: 0 } : x)).map(x => `<button type="button" class="ed-row alt-row" data-a="${esc(x.a)}"><span class="n">${esc(x.a)}<small>${[x.n ? '승강기 ' + x.n + '대' : '', x.a === g.addr ? '지금 보이는 주소' : ''].filter(Boolean).join(' · ')}</small></span><span class="g">고르기</span></button>`).join('')}
     <p class="msg err" id="alMsg"></p>
-    <p class="ed-sub">목록에 없으면 자세히 화면의 「위치 고치기」에 주소를 직접 넣어 주세요.</p>
+    <p class="ed-sub">목록에 없으면 현장 카드 오른쪽 위 「⋯ → 위치 고치기」에 주소를 직접 넣어 주세요.</p>
     <button type="button" class="sh-x" data-x="1">닫기</button></div>`;
   document.body.appendChild(el);
   el.onclick = async e => {
@@ -3198,7 +3198,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.44';
+const PAGE_VER = '3.45';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
