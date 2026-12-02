@@ -59,6 +59,8 @@ h1{font:800 24px/1.35 P;letter-spacing:-.6px;margin:12px 0 2px}h1 em{font-style:
 .tm{background:#3d5afe;color:#fff}.kk{background:#fee500;color:#191919}.nv{background:#03c75a;color:#fff}
 .seg{display:flex;align-items:center;gap:8px;margin:10px 0 0 6px;font:800 13px P;color:var(--b)}.seg::before{content:"";width:3px;height:22px;border-radius:2px;background:#c9dbf8}
 .seg small{font:600 12.5px P;color:var(--m)}
+.seg.first{margin-top:14px}.seg.last{color:#17191c}.seg.last::before{background:#17191c;height:12px}
+.sc .more{width:32px;height:32px;border-radius:10px;background:var(--g);display:grid;place-items:center;font:900 16px P;color:#4b5260;letter-spacing:1px}
 /* 이번 주 */
 .ws{display:flex;gap:6px;margin-top:12px}.ws span{font:700 14px P;padding:7px 14px;border-radius:20px;background:var(--g);color:var(--m)}.ws span.on{background:var(--bs);color:var(--b)}
 .sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.sum3 div{background:var(--g);border-radius:16px;padding:12px;text-align:center}.sum3 b{display:block;font:800 22px P}.sum3 span{font:600 12.5px P;color:var(--m)}
@@ -88,29 +90,24 @@ h1{font:800 24px/1.35 P;letter-spacing:-.6px;margin:12px 0 2px}h1 em{font-style:
 .ver{text-align:center;font:500 12.5px P;color:var(--m);margin-top:14px;line-height:1.6}
 </style></head><body><div class="board">
 
-<div class="col"><div class="cap">① 오늘 (지금 틀 그대로)<small>순서는 지금과 같음: 요일 → 날 제목 → 주검·보조 → 경로 → 현장 카드<br>현장 카드는 모두 같은 모양 · 길안내 3개 같은 크기</small></div>
+<div class="col"><div class="cap">① 오늘 (지금 틀 그대로)<small>줄인 버전 · 위 경로 노선·「2조…」 줄 뺌 · 거리는 카드 사이에만<br>위치 고치기·틀림 신고·호기별은 카드의 「⋯」 안으로</small></div>
 <div class="phone"><div class="sb"><span>08:41</span><span>5G</span></div><div class="bd">
 <div class="top"><span class="d">경남동부지사 일정표</span><span class="mn">☾</span></div>
 <h1><em>승돌이</em> 님 일정</h1>
 <div class="wk"><span>월<b>23</b><em>1곳</em></span><span>화<b>24</b><em>2곳</em></span><span class="on">수<b>25</b><em>2곳</em></span><span>목<b>26</b><em>3곳</em></span><span class="off">금<b>27</b><em>휴가</em></span></div>
 <div class="dh"><b>11/25 수 · 2곳 3대</b><span>28.3km</span></div>
 <div class="crew"><span class="me"><i>주검</i>승돌이</span><span><i>보조</i>윤서준</span><span class="ed">✎ 고치기</span></div>
-<p class="meta">2조 · 정기 3대 · 카카오 추천경로 기준</p>
-<div class="rt"><div class="h"><span>오늘 경로</span><span>지사 → 1 → 2 → 지사</span></div>
-<div class="ln"><i class="b">지</i><u>9.8km</u><i>1</i><u>12.4km</u><i>2</i><u>6.1km</u><i class="b">지</i></div>
-<div class="nm"><span>출발</span><span>오주하이츠</span><span>대방빌딩</span><span>복귀</span></div></div>
-<div class="sc"><div class="l"><b><i>1</i>09:30</b><span>지사에서 9.8km · 20분</span></div><div class="n">오주하이츠</div>
+<div class="seg first">경남동부지사 출발 · 9.8km<small>20분</small></div>
+<div class="sc"><div class="l"><b><i>1</i>09:30</b><span class="more">⋯</span></div><div class="n">오주하이츠</div>
 <div class="k"><span class="b">정기</span><span>1대</span><span>MRL</span></div>
 <div class="a"><span>경남 창녕군 창녕읍 말흘5길 63</span><b>복사</b></div>
-<div class="x"><span>위치 고치기</span><span class="r">틀림 신고</span><span>호기별 보기</span></div>
 <div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
 <div class="seg">12.4km<small>18분</small></div>
-<div class="sc"><div class="l"><b><i>2</i>13:30</b><span>2대</span></div><div class="n">대방빌딩</div>
+<div class="sc"><div class="l"><b><i>2</i>13:30</b><span class="more">⋯</span></div><div class="n">대방빌딩</div>
 <div class="k"><span class="b">정기</span><span>2대</span><span>MR 1 · MRL 1</span></div>
 <div class="a"><span>경남 창원시 성산구 가양로136번길 24</span><b>복사</b></div>
-<div class="x"><span>위치 고치기</span><span class="r">틀림 신고</span><span>호기별 보기</span></div>
 <div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
-<div class="seg">6.1km<small>12분 · 지사 복귀</small></div>
+<div class="seg">6.1km<small>12분</small></div><div class="seg last">경남동부지사 복귀</div>
 </div><div class="tb"><span class="on"><i></i>오늘</span><span><i></i>이번 주</span><span><i></i>여비입력</span><span><i></i>내 정보</span></div></div></div>
 
 <div class="col"><div class="cap">② 이번 주<small>이번 주 ↔ 다음 주 · 위에 한 주 합계 3칸<br>날마다 회색 묶음 칸 · 오늘은 파랑 · 휴가는 빨강</small></div>
