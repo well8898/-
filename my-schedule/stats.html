@@ -19,11 +19,15 @@ h2{font-size:17px;margin:28px 0 10px}
 .big b{display:block;font-size:30px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.15}
 .big span{font-size:13.5px;color:var(--muted);font-weight:600}
 .big div:first-child b{color:var(--accent)}
-.chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:18px}
+.big small{display:block;font-size:13px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.how small{display:block;font-size:12.5px;color:var(--faint);margin-top:2px}
+.lg{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:140px;padding-top:30px}
 .chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .chart i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
 .chart div:last-child i{background:var(--accent)}
-.chart em{font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.chart em small{font-size:10px;color:var(--faint)}
+.chart em{text-align:center;line-height:1.2;font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:2px}
 .days{display:flex;gap:4px;border-top:1px solid var(--line);padding-top:4px}
 .days span{flex:1;text-align:center;font-size:10.5px;color:var(--faint);min-width:0}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -53,9 +57,9 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
 <p class="err" id="err" hidden></p>
 <div id="body" hidden>
   <div class="big">
-    <div><b id="t0">0</b><span>오늘</span></div>
-    <div><b id="t7">0</b><span>최근 7일</span></div>
-    <div><b id="t30">0</b><span>최근 30일</span></div>
+    <div><b id="t0">0</b><span>오늘</span><small id="o0"></small></div>
+    <div><b id="t7">0</b><span>최근 7일</span><small id="o7"></small></div>
+    <div><b id="t30">0</b><span>최근 30일</span><small id="o30"></small></div>
   </div>
 
   <h2>날마다 쓴 사람</h2>
@@ -64,9 +68,9 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
 
   <h2>쓰는 방법 (최근 7일)</h2>
   <div class="how">
-    <div><b id="kApp">0</b><span>안드로이드 앱</span></div>
-    <div><b id="kWeb">0</b><span>웹·아이폰</span></div>
-    <div><b id="kWid">0</b><span>위젯</span></div>
+    <div><b id="kApp">0</b><span>안드로이드 앱</span><small id="nApp"></small></div>
+    <div><b id="kWeb">0</b><span>웹·아이폰</span><small id="nWeb"></small></div>
+    <div><b id="kWid">0</b><span>위젯</span><small id="nWid"></small></div>
   </div>
 
   <h2>지사별</h2>
@@ -76,11 +80,11 @@ tr.zero td:first-child{color:var(--faint);font-weight:500}
     <button type="button" data-s="name" aria-pressed="false">지사 순서</button>
   </div>
   <table>
-    <thead><tr><th>지사</th><th>오늘</th><th>7일</th><th>일정표 올린 날</th></tr></thead>
+    <thead><tr><th>지사</th><th>오늘</th><th>7일</th><th>7일 연 횟수</th><th>일정표 올린 날</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
 </div>
-<p class="note">· 숫자만 모아요. 누가 썼는지(이름)는 저장하지 않아요.<br>· 한 사람이 하루에 여러 번 열어도 1명으로 세요.<br>· 앱이나 웹에서 「내 일정」을 불러오거나 위젯이 새로 고칠 때 세어요. 한 사람이 앱과 위젯을 같이 쓰면 「쓰는 방법」에는 양쪽에 다 들어가요.<br>· 이 화면을 만든 날부터 쌓이고, 40일이 지나면 지워져요.</p>
+<p class="note">· 숫자만 모아요. 누가 썼는지(이름)는 저장하지 않아요.<br>· 큰 숫자는 쓴 사람 수예요. 한 사람이 하루에 여러 번 열어도 1명으로 세요.<br>· 「연 횟수」는 앱·웹에서 일정을 불러온 횟수예요(다시 열거나 고친 뒤 다시 불러온 것도 1번). 위젯은 30분마다 저절로 새로 고쳐서 연 횟수에 넣지 않고, 위젯 칸에 따로 보여 줘요.<br>· 앱이나 웹에서 「내 일정」을 불러오거나 위젯이 새로 고칠 때 세어요. 한 사람이 앱과 위젯을 같이 쓰면 「쓰는 방법」에는 양쪽에 다 들어가요.<br>· 이 화면을 만든 날부터 쌓이고, 40일이 지나면 지워져요.</p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -106,7 +110,7 @@ function rows() {
   const list = S.branches.slice();
   if (sortBy === 'd7') list.sort((a, b) => b.d7 - a.d7 || b.today - a.today || (b.uploadedAt - a.uploadedAt));
   $('rows').innerHTML = list.map(x =>
-    '<tr class="' + (x.d7 ? '' : 'zero') + '"><td>' + esc(x.branch) + '</td><td>' + (x.today || '·') + '</td><td>' + (x.d7 || '·') + '</td>' +
+    '<tr class="' + (x.d7 ? '' : 'zero') + '"><td>' + esc(x.branch) + '</td><td>' + (x.today || '·') + '</td><td>' + (x.d7 || '·') + '</td><td>' + (x.open7 ? x.open7 + '번' : '·') + '</td>' +
     (x.uploadedAt ? '<td>' + ago(x.uploadedAt) + '</td>' : '<td class="no">없음</td>') + '</tr>').join('');
 }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
@@ -117,13 +121,16 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
 (async () => {
   try {
     S = await run('usageStats');
+    if (S.denied) throw new Error('담당자만 볼 수 있어요. 담당자 메일로 인증한 휴대폰에서 열어 주세요.');
     if (!S.ok) throw new Error(S.message || '읽지 못했어요.');
     const now = new Date(Date.now() + 9 * 3600e3);
     $('when').textContent = now.toISOString().slice(0, 10).replace(/-/g, '.') + ' ' + now.toISOString().slice(11, 16) + ' 기준 · 이름 없이 숫자만';
     $('t0').textContent = S.today; $('t7').textContent = S.d7; $('t30').textContent = S.d30;
-    $('kApp').textContent = S.app7; $('kWeb').textContent = S.web7; $('kWid').textContent = S.widget7;
+    $('kApp').textContent = S.app7 + '명'; $('kWeb').textContent = S.web7 + '명'; $('kWid').textContent = S.widget7 + '명';
+    $('o0').textContent = '연 횟수 ' + S.open0 + '번'; $('o7').textContent = '연 횟수 ' + S.open7 + '번'; $('o30').textContent = '연 횟수 ' + S.open30 + '번';
+    $('nApp').textContent = '연 횟수 ' + S.appOpen7 + '번'; $('nWeb').textContent = '연 횟수 ' + S.webOpen7 + '번'; $('nWid').textContent = '새로 고침 ' + S.widgetOpen7 + '번 (자동 포함)';
     const max = Math.max(1, ...S.trend.map(x => x.n));
-    $('chart').innerHTML = S.trend.map(x => '<div title="' + md(x.date) + ' ' + x.n + '명"><em>' + (x.n || '') + '</em><i style="height:' + (x.n / max * 100) + '%"></i></div>').join('');
+    $('chart').innerHTML = S.trend.map(x => '<div title="' + md(x.date) + ' ' + x.n + '명"><em>' + (x.n ? x.n + '<br><small>' + x.open + '번</small>' : '') + '</em><i style="height:' + (x.n / max * 100) + '%"></i></div>').join('');
     $('days').innerHTML = S.trend.map((x, i) => '<span>' + (i % 2 === S.trend.length % 2 || i === S.trend.length - 1 ? (i === S.trend.length - 1 ? '오늘' : md(x.date)) : '') + '</span>').join('');
     $('cover').textContent = S.branchTotal + '개 지사 중 ' + S.branchesUploaded + '곳이 일정표를 올렸고, 최근 7일 동안 ' + S.branchesUsing7 + '곳에서 썼어요.';
     rows();

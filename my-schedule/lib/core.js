@@ -15,7 +15,7 @@
 const CACHE_SEC = 21600; // 6시간
 const LONG_SEC = 100 * 86400; // 구간 거리·현장 위치: 여비입력(지난달)에서 다시 쓰도록 오래 보관
 const REGION_KM = 50; // 지사에서 이 거리(km) 밖의 검색 결과는 버림
-const SERVER_VER = 'v3.3';
+const SERVER_VER = 'v3.4';
 const PAGE_VER = '3.36'; // index.html 의 PAGE_VER 와 같게 — 다르면 화면에 「새로고침」 안내 // 화면 아래에 표시 — 배포가 최신인지 확인용
 const RAW = 'https://raw.githubusercontent.com/well8898/-/my-schedule/my-schedule/data/';
 const ELV_URL = RAW + 'elv/'; // 건물별 승강기 고유번호
@@ -1429,16 +1429,26 @@ async function recordUse_(branch, name, kind) {
     if (!branch || !nmKey_(name) || branch === DEMO_BRANCH) return;
     const d = kstToday_(), id = useId_(branch, name), ttl = 40 * 86400;
     const ks = ['use:' + d, 'use:' + d + ':' + kind, 'useb:' + d + ':' + branch];
-    await redis_(ks.flatMap(k => [['SADD', 'p:' + k, id], ['EXPIRE', 'p:' + k, ttl]]));
+    // 횟수: usen:<날짜>:<방법>, usenb:<날짜>:<지사> (앱·웹만 — 위젯은 30분마다 저절로 불러서 따로)
+    const ns = ['usen:' + d + ':' + kind].concat(kind === 'widget' ? [] : ['usenb:' + d + ':' + branch]);
+    await redis_(ks.flatMap(k => [['SADD', 'p:' + k, id], ['EXPIRE', 'p:' + k, ttl]])
+      .concat(ns.flatMap(k => [['INCR', 'p:' + k], ['EXPIRE', 'p:' + k, ttl]])));
   } catch (e) { /* 기록 실패해도 일정은 그대로 */ }
 }
-async function usageStats() {
+// 담당자만: Vercel 환경 변수 STATS_ADMINS 에 넣은 회사 메일(쉼표로 여러 개)로 인증한 휴대폰만 볼 수 있음
+const statsAdmin_ = email => {
+  const list = String(process.env.STATS_ADMINS || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
+  return !!email && list.includes(String(email).toLowerCase());
+};
+async function usageStats(ctx) {
+  if (!statsAdmin_(ctx && ctx.email)) return { ok: false, denied: true, message: '담당자만 볼 수 있어요.' };
   try {
     const t = kstToday_();
     const dates = Array.from({ length: 30 }, (_, i) => addDays_(t, -i)); // 오늘부터 거꾸로
     const d7 = dates.slice(0, 7);
     const names = BRANCHES.map(b => b[0]);
     const cmds = dates.map(d => ['SMEMBERS', 'p:use:' + d]);
+    const cmds2 = [];
     ['app', 'web', 'widget'].forEach(k => d7.forEach(d => cmds.push(['SMEMBERS', 'p:use:' + d + ':' + k])));
     names.forEach(b => d7.forEach(d => cmds.push(['SMEMBERS', 'p:useb:' + d + ':' + b])));
     const r = await redis_(cmds);
@@ -1447,17 +1457,26 @@ async function usageStats() {
     const uni = arrs => new Set([].concat(...arrs)).size;
     const kind = {};
     ['app', 'web', 'widget'].forEach(k => { kind[k] = uni(d7.map(() => r[i++] || [])); });
+    dates.forEach(d => ['app', 'web', 'widget'].forEach(k => cmds2.push('p:usen:' + d + ':' + k)));
+    names.forEach(b => d7.forEach(d => cmds2.push('p:usenb:' + d + ':' + b)));
+    const nv = (await redis_([['MGET', ...cmds2]]))[0].map(x => +x || 0);
+    const opens = dates.map((d, j) => ({ app: nv[j * 3], web: nv[j * 3 + 1], widget: nv[j * 3 + 2] }));
+    const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+    const op = x => x.app + x.web;
+    const bOpen = names.map((b, bi) => d7.map((d, j) => nv[dates.length * 3 + bi * 7 + j]));
     const wk = await listWeeks();
     const up = {};
     (wk.list || []).forEach(x => { if (!x.demo) up[x.branch] = x; });
-    const byBranch = names.map(b => {
+    const byBranch = names.map((b, bi) => {
       const per = d7.map(() => r[i++] || []);
-      return { branch: b, today: (per[0] || []).length, d7: uni(per), uploadedAt: up[b] ? up[b].at || 0 : 0, last: up[b] ? up[b].last || '' : '' };
+      return { branch: b, today: (per[0] || []).length, d7: uni(per), open0: bOpen[bi][0], open7: bOpen[bi].reduce((a, x) => a + x, 0), uploadedAt: up[b] ? up[b].at || 0 : 0, last: up[b] ? up[b].last || '' : '' };
     });
     return {
       ok: true, today: day[0].length, d7: uni(day.slice(0, 7)), d30: uni(day),
-      trend: dates.slice(0, 14).map((d, j) => ({ date: d, n: day[j].length })).reverse(),
+      trend: dates.slice(0, 14).map((d, j) => ({ date: d, n: day[j].length, open: op(opens[j]) })).reverse(),
       app7: kind.app, web7: kind.web, widget7: kind.widget,
+      open0: op(opens[0]), open7: sum(opens.slice(0, 7), op), open30: sum(opens, op),
+      appOpen7: sum(opens.slice(0, 7), x => x.app), webOpen7: sum(opens.slice(0, 7), x => x.web), widgetOpen7: sum(opens.slice(0, 7), x => x.widget),
       branches: byBranch, branchesUsing7: byBranch.filter(x => x.d7).length, branchesUploaded: Object.keys(up).length, branchTotal: names.length,
     };
   } catch (e) {
