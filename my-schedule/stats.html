@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>이용 현황</title>
+<style>
+:root{--bg:#fff;--surface:#f2f4f6;--ink:#191f28;--muted:#4e5968;--faint:#8b95a1;--line:#e5e8eb;--accent:#1b64da;--accent-soft:#e8f0fd;--bar:#9dbcf2;--off:#c4373b}
+@media (prefers-color-scheme:dark){:root{--bg:#17171c;--surface:#24252b;--ink:#f2f4f6;--muted:#b0b8c1;--faint:#7e8794;--line:#2e3038;--accent:#6aa0ff;--accent-soft:#1d2a44;--bar:#3d5f9c;--off:#ff8a8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;letter-spacing:-.5px;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+h2{font-size:17px;margin:28px 0 10px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big div{background:var(--surface);border-radius:16px;padding:14px 12px}
+.big b{display:block;font-size:30px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.15}
+.big span{font-size:13.5px;color:var(--muted);font-weight:600}
+.big div:first-child b{color:var(--accent)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:18px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.chart div:last-child i{background:var(--accent)}
+.chart em{font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.days{display:flex;gap:4px;border-top:1px solid var(--line);padding-top:4px}
+.days span{flex:1;text-align:center;font-size:10.5px;color:var(--faint);min-width:0}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.how div{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.how b{font-size:22px;font-variant-numeric:tabular-nums}.how span{display:block;font-size:13px;color:var(--muted)}
+.cover{background:var(--accent-soft);color:var(--accent);border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12.5px;color:var(--muted);font-weight:700;text-align:right;padding:6px 4px;border-bottom:1.5px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{font-weight:700}
+td.no{color:var(--faint);font-weight:500}
+tr.zero td:first-child{color:var(--faint);font-weight:500}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;height:38px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.note{font-size:13px;color:var(--muted);margin-top:22px;line-height:1.65}
+.err{color:var(--off);font-weight:700}
+.back{display:inline-block;color:var(--accent);font-weight:700;text-decoration:none;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← 오늘 현장</a>
+<h1>이용 현황</h1>
+<p class="sub" id="when">불러오는 중…</p>
+<p class="err" id="err" hidden></p>
+<div id="body" hidden>
+  <div class="big">
+    <div><b id="t0">0</b><span>오늘</span></div>
+    <div><b id="t7">0</b><span>최근 7일</span></div>
+    <div><b id="t30">0</b><span>최근 30일</span></div>
+  </div>
+
+  <h2>날마다 쓴 사람</h2>
+  <div class="chart" id="chart"></div>
+  <div class="days" id="days"></div>
+
+  <h2>쓰는 방법 (최근 7일)</h2>
+  <div class="how">
+    <div><b id="kApp">0</b><span>안드로이드 앱</span></div>
+    <div><b id="kWeb">0</b><span>웹·아이폰</span></div>
+    <div><b id="kWid">0</b><span>위젯</span></div>
+  </div>
+
+  <h2>지사별</h2>
+  <p class="cover" id="cover"></p>
+  <div class="seg" role="group" aria-label="정렬">
+    <button type="button" data-s="d7" aria-pressed="true">쓴 사람 많은 순</button>
+    <button type="button" data-s="name" aria-pressed="false">지사 순서</button>
+  </div>
+  <table>
+    <thead><tr><th>지사</th><th>오늘</th><th>7일</th><th>일정표 올린 날</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<p class="note">· 숫자만 모아요. 누가 썼는지(이름)는 저장하지 않아요.<br>· 한 사람이 하루에 여러 번 열어도 1명으로 세요.<br>· 앱이나 웹에서 「내 일정」을 불러오거나 위젯이 새로 고칠 때 세어요. 한 사람이 앱과 위젯을 같이 쓰면 「쓰는 방법」에는 양쪽에 다 들어가요.<br>· 이 화면을 만든 날부터 쌓이고, 40일이 지나면 지워져요.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let tok = '';
+try { tok = localStorage.getItem('sched.tok') || ''; } catch (e) {}
+async function run(fn, ...args) {
+  const r = await fetch('/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-auth': tok }, body: JSON.stringify({ fn, args }) });
+  const j = await r.json().catch(() => null);
+  if (r.status === 401) throw new Error('회사 메일 인증이 필요해요. 같은 휴대폰의 오늘 현장 화면에서 먼저 인증해 주세요.');
+  if (!r.ok || !j) throw new Error((j && j.message) || '서버 오류(' + r.status + ')');
+  return j;
+}
+const DOW = '일월화수목금토';
+const md = iso => +iso.slice(5, 7) + '/' + +iso.slice(8, 10);
+const ago = ms => {
+  if (!ms) return '';
+  const d = new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+  return md(d) + '(' + DOW[new Date(d + 'T12:00:00Z').getUTCDay()] + ')';
+};
+let S = null, sortBy = 'd7';
+function rows() {
+  const list = S.branches.slice();
+  if (sortBy === 'd7') list.sort((a, b) => b.d7 - a.d7 || b.today - a.today || (b.uploadedAt - a.uploadedAt));
+  $('rows').innerHTML = list.map(x =>
+    '<tr class="' + (x.d7 ? '' : 'zero') + '"><td>' + esc(x.branch) + '</td><td>' + (x.today || '·') + '</td><td>' + (x.d7 || '·') + '</td>' +
+    (x.uploadedAt ? '<td>' + ago(x.uploadedAt) + '</td>' : '<td class="no">없음</td>') + '</tr>').join('');
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  sortBy = b.dataset.s;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  rows();
+});
+(async () => {
+  try {
+    S = await run('usageStats');
+    if (!S.ok) throw new Error(S.message || '읽지 못했어요.');
+    const now = new Date(Date.now() + 9 * 3600e3);
+    $('when').textContent = now.toISOString().slice(0, 10).replace(/-/g, '.') + ' ' + now.toISOString().slice(11, 16) + ' 기준 · 이름 없이 숫자만';
+    $('t0').textContent = S.today; $('t7').textContent = S.d7; $('t30').textContent = S.d30;
+    $('kApp').textContent = S.app7; $('kWeb').textContent = S.web7; $('kWid').textContent = S.widget7;
+    const max = Math.max(1, ...S.trend.map(x => x.n));
+    $('chart').innerHTML = S.trend.map(x => '<div title="' + md(x.date) + ' ' + x.n + '명"><em>' + (x.n || '') + '</em><i style="height:' + (x.n / max * 100) + '%"></i></div>').join('');
+    $('days').innerHTML = S.trend.map((x, i) => '<span>' + (i % 2 === S.trend.length % 2 || i === S.trend.length - 1 ? (i === S.trend.length - 1 ? '오늘' : md(x.date)) : '') + '</span>').join('');
+    $('cover').textContent = S.branchTotal + '개 지사 중 ' + S.branchesUploaded + '곳이 일정표를 올렸고, 최근 7일 동안 ' + S.branchesUsing7 + '곳에서 썼어요.';
+    rows();
+    $('body').hidden = false;
+  } catch (e) {
+    $('when').textContent = '';
+    $('err').textContent = e.message; $('err').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

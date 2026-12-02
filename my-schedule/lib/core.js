@@ -15,8 +15,8 @@
 const CACHE_SEC = 21600; // 6시간
 const LONG_SEC = 100 * 86400; // 구간 거리·현장 위치: 여비입력(지난달)에서 다시 쓰도록 오래 보관
 const REGION_KM = 50; // 지사에서 이 거리(km) 밖의 검색 결과는 버림
-const SERVER_VER = 'v3.2';
-const PAGE_VER = '3.35'; // index.html 의 PAGE_VER 와 같게 — 다르면 화면에 「새로고침」 안내 // 화면 아래에 표시 — 배포가 최신인지 확인용
+const SERVER_VER = 'v3.3';
+const PAGE_VER = '3.36'; // index.html 의 PAGE_VER 와 같게 — 다르면 화면에 「새로고침」 안내 // 화면 아래에 표시 — 배포가 최신인지 확인용
 const RAW = 'https://raw.githubusercontent.com/well8898/-/my-schedule/my-schedule/data/';
 const ELV_URL = RAW + 'elv/'; // 건물별 승강기 고유번호
 const BOOK_URL = RAW + 'bld/'; // 건물 주소록
@@ -70,6 +70,8 @@ async function redis_(cmds) {
       if (op === 'DEL') { a.forEach(k => MEM.delete(k)); return a.length; }
       if (op === 'INCR') { const v = (+get(a[0]) || 0) + 1; const o = MEM.get(a[0]); MEM.set(a[0], { val: String(v), exp: o ? o.exp : 0 }); return v; }
       if (op === 'EXPIRE') { const o = MEM.get(a[0]); if (o) o.exp = now + a[1] * 1000; return o ? 1 : 0; }
+      if (op === 'SADD') { const o = MEM.get(a[0]); const set = new Set(o ? o.val : []); const n0 = set.size; a.slice(1).forEach(x => set.add(x)); MEM.set(a[0], { val: [...set], exp: o ? o.exp : 0 }); return set.size - n0; }
+      if (op === 'SMEMBERS') { const v = get(a[0]); return Array.isArray(v) ? v : []; }
       return null;
     });
   }
@@ -1254,7 +1256,7 @@ async function getWeek(branch) {
 // 이름으로 내 일정만: 내 조 + 같은 날 같은 현장에 가는 다른 조(그 현장만) + 내 휴가·지원
 // (지사 전체 명단·휴가자는 보내지 않음)
 const nmKey_ = s => bare_(s).replace(/\s/g, '');
-async function myWeek(branch, name) {
+async function myWeek(branch, name, ctx) {
   const wk = await getWeek(branch);
   if (!wk.ok) return Object.assign({}, wk, { noWeek: true });
   const n = nmKey_(name);
@@ -1276,6 +1278,7 @@ async function myWeek(branch, name) {
     return { label: d.label, iso: d.iso, teams: me ? [strip(me)].concat(others.map(strip)) : [], vacation, support };
   });
   if (!me0) return { ok: false, notFound: true, message: '이번 주 ' + wk.branch + ' 일정표에 \'' + bare_(name) + '\' 님이 없어요. 이름을 확인해 주세요.' };
+  await recordUse_(wk.branch, me0, ctx && ctx.app ? 'app' : 'web');
   return { ok: true, branch: wk.branch, name: me0, source: wk.source, days, at: wk.at, by: wk.by || '', hasPrev: !!wk.hasPrev, prevSource: wk.prevSource || '', weeks: wk.weeks || [] };
 }
 
@@ -1418,6 +1421,50 @@ async function listWeeks() {
   }
 }
 
+// ════════ 이용 현황 (숫자만 · 이름은 알아볼 수 없게 바꾼 값) ════════
+// 날마다 use:<날짜> 에 「쓴 사람」을, use:<날짜>:app|web|widget 에 쓴 방법을, useb:<날짜>:<지사> 에 지사별로 모음 (40일 보관)
+const useId_ = (branch, name) => require('crypto').createHash('sha1').update(branch + '|' + nmKey_(name)).digest('hex').slice(0, 12);
+async function recordUse_(branch, name, kind) {
+  try {
+    if (!branch || !nmKey_(name) || branch === DEMO_BRANCH) return;
+    const d = kstToday_(), id = useId_(branch, name), ttl = 40 * 86400;
+    const ks = ['use:' + d, 'use:' + d + ':' + kind, 'useb:' + d + ':' + branch];
+    await redis_(ks.flatMap(k => [['SADD', 'p:' + k, id], ['EXPIRE', 'p:' + k, ttl]]));
+  } catch (e) { /* 기록 실패해도 일정은 그대로 */ }
+}
+async function usageStats() {
+  try {
+    const t = kstToday_();
+    const dates = Array.from({ length: 30 }, (_, i) => addDays_(t, -i)); // 오늘부터 거꾸로
+    const d7 = dates.slice(0, 7);
+    const names = BRANCHES.map(b => b[0]);
+    const cmds = dates.map(d => ['SMEMBERS', 'p:use:' + d]);
+    ['app', 'web', 'widget'].forEach(k => d7.forEach(d => cmds.push(['SMEMBERS', 'p:use:' + d + ':' + k])));
+    names.forEach(b => d7.forEach(d => cmds.push(['SMEMBERS', 'p:useb:' + d + ':' + b])));
+    const r = await redis_(cmds);
+    let i = 0;
+    const day = dates.map(() => r[i++] || []);
+    const uni = arrs => new Set([].concat(...arrs)).size;
+    const kind = {};
+    ['app', 'web', 'widget'].forEach(k => { kind[k] = uni(d7.map(() => r[i++] || [])); });
+    const wk = await listWeeks();
+    const up = {};
+    (wk.list || []).forEach(x => { if (!x.demo) up[x.branch] = x; });
+    const byBranch = names.map(b => {
+      const per = d7.map(() => r[i++] || []);
+      return { branch: b, today: (per[0] || []).length, d7: uni(per), uploadedAt: up[b] ? up[b].at || 0 : 0, last: up[b] ? up[b].last || '' : '' };
+    });
+    return {
+      ok: true, today: day[0].length, d7: uni(day.slice(0, 7)), d30: uni(day),
+      trend: dates.slice(0, 14).map((d, j) => ({ date: d, n: day[j].length })).reverse(),
+      app7: kind.app, web7: kind.web, widget7: kind.widget,
+      branches: byBranch, branchesUsing7: byBranch.filter(x => x.d7).length, branchesUploaded: Object.keys(up).length, branchTotal: names.length,
+    };
+  } catch (e) {
+    return { ok: false, message: '이용 현황을 읽지 못했어요: ' + e.message };
+  }
+}
+
 // 화면(index.html)의 mine()·mdow() 와 같은 규칙으로 한 사람의 주간 일정 → 위젯 저장 형식
 const bare_ = s => String(s || '').replace(/\(.*?\)/g, '').trim();
 const placeName_ = n => {
@@ -1451,6 +1498,7 @@ async function widgetByName(branch, name, fmt) {
   const wk = await getWeek(branch);
   name = String(name || '').trim().slice(0, 20);
   if (!wk.ok || !name) return { type: 'application/json; charset=utf-8', body: JSON.stringify({ ok: false, title: wk.ok ? '이름이 없어요' : '아직 공유된 일정표가 없어요', text: wk.ok ? '앱에서 이름을 다시 골라 주세요.' : '지사에서 누군가 일정표를 올리면 나와요.' }) };
+  await recordUse_(branch, name, 'widget');
   const key = nameKey_(branch, name);
   const raw = await props.get('W_' + key);
   const old = raw ? JSON.parse(raw) : null;
@@ -1482,7 +1530,7 @@ async function widget(key, fmt) {
 }
 
 // 화면이 부를 수 있는 함수 (google.script.run 대신 /api/rpc)
-const RPC = { editTeam, undoTeamEdit, travelMonth, archiveUpload, listWeeks, getConfig, latestVer, getOrigin, guessBranch, geocodeSites, setSiteAddr, clearSiteAddr, dayBundle, routeLegs,
+const RPC = { usageStats, editTeam, undoTeamEdit, travelMonth, archiveUpload, listWeeks, getConfig, latestVer, getOrigin, guessBranch, geocodeSites, setSiteAddr, clearSiteAddr, dayBundle, routeLegs,
   recptnList, siteElevators, shareWeek, restoreWeek, myWeek };
 
 // 웹앱 주소: 미리보기 주소로 열어도 위젯·공유 링크는 정식 주소로 (Vercel이 넣어 주는 VERCEL_PROJECT_PRODUCTION_URL)

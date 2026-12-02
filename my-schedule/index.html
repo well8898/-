@@ -3139,7 +3139,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.35';
+const PAGE_VER = '3.36';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
@@ -3864,14 +3864,15 @@ function askLock(name) {
     el.querySelector('[data-a="ok"]').focus();
   });
 }
-// 담당자용: 버전 글씨(또는 고르기 화면 제목)를 2.5초 안에 5번 누르면 지사 고정 풀기
+// 담당자용: 버전 글씨(또는 고르기 화면 제목)를 2.5초 안에 5번 누르면 이용 현황 → (취소하면) 지사 고정 풀기
 document.addEventListener('click', e => {
-  if (!e.target.closest('.vbox .ver, .pick-h') || !lockedBranch()) return;
+  if (!e.target.closest('.vbox .ver, .pick-h')) return;
   const now = Date.now();
   const tp = (window.__taps = (window.__taps || []).filter(t => now - t < 2500).concat(now));
   if (tp.length < 5) return;
   window.__taps = [];
-  if (confirm('담당자용: 지사 고정을 풀고 지사를 다시 고를까요?')) {
+  if (confirm('담당자용: 이용 현황을 볼까요?')) { location.href = '/stats'; return; }
+  if (lockedBranch() && confirm('지사 고정을 풀고 지사를 다시 고를까요?')) {
     store.set('sched.branchLock', '');
     rePickBranch();
   }

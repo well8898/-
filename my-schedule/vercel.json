@@ -11,6 +11,10 @@
       "destination": "/api/w"
     },
     {
+      "source": "/stats",
+      "destination": "/stats.html"
+    },
+    {
       "source": "/test",
       "destination": "/test.html"
     },
