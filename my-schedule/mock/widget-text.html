@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>위젯 글자 바꾼 모습</title>
+<style>
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_regular.otf");font-weight:400 500}
+@font-face{font-family:P;src:url("../android/app/src/main/res/font/pretendard_bold.otf");font-weight:600 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#d5d9de}body{font-family:P,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.board{display:flex;gap:26px;padding:30px;width:max-content}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;width:400px}
+.cap{font:800 17px P;color:#1d232b;text-align:center}.cap small{display:block;font:500 13px/1.5 P;color:#4b5562;margin-top:3px}
+.home{width:400px;height:520px;border-radius:30px;overflow:hidden;background:radial-gradient(120% 80% at 30% 20%,#2b3a55,#0e1420 70%);padding:24px 10px}
+.w{background:#1f2125;color:#f2f4f6;border-radius:26px;padding:14px 14px 10px}
+.hd{display:flex;align-items:center;gap:8px}.ar{width:36px;height:36px;border-radius:11px;background:#2c2f37;display:grid;place-items:center;color:#c9ced6;flex:none}
+.hc{flex:1;text-align:center;min-width:0}.hc b{display:block;font:800 16px P}.hc span{display:block;font:500 12.5px P;color:#aeb6c0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{padding:10px 0 12px;border-bottom:1px solid #2c2f37}
+.top{display:flex;align-items:center;gap:8px}.t{font:800 16px P;width:48px}.n{font:800 17px P}.k{font:700 11.5px P;background:#2c2f37;border-radius:6px;padding:2px 6px;color:#c9ced6}
+.i{margin:4px 0 0 56px;font:500 13px P;color:#aeb6c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l{margin:4px 0 0 56px;font:500 13px P;color:#dfe3e8}.l b{color:#ffd27a;font-weight:700}
+.go{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 0 56px}.go span{height:36px;border-radius:11px;display:grid;place-items:center;font:800 13.5px P}
+.tm{background:#3d5afe;color:#fff}.kk{background:#fee533;color:#191919}.nv{background:#5ec26a;color:#fff}
+.ft{display:flex;justify-content:space-between;align-items:center;padding-top:8px;font:700 14px P}.ft i{width:36px;height:36px;border-radius:11px;background:#2c2f37;display:grid;place-items:center;font-style:normal;color:#c9ced6}
+.old .hc span{color:#aeb6c0}
+</style></head><body><div class="board">
+<div class="col"><div class="cap">지금 위젯<small>주검·보조 이름이 잘림 · 동 이름만 · 주소 확인 표시 없음</small></div>
+<div class="home"><div class="w old">
+<div class="hd"><span class="ar">‹</span><div class="hc"><b>12/1(화) · 9조</b><span>2현장 6대 · 총 62.3km (복귀 26.3) · 주검: 천○○ · 보조: 김○○</span></div><span class="ar">›</span></div>
+<div class="row"><div class="top"><span class="t">10:00</span><span class="n">김해은혜학교</span><span class="k">정기</span></div><div class="i">화목동 · 2대</div><div class="l">지사→30.8km</div><div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="row"><div class="top"><span class="t">11:30</span><span class="n">스위트캐슬</span><span class="k">정기</span></div><div class="i">봉황동 · 1대</div><div class="l">→5.2km</div><div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="ft"><span>총 경로 62.3km</span><i>↻</i></div></div></div></div>
+<div class="col"><div class="cap">바뀐 위젯 (앱 업데이트 없이)<small>주검·보조가 맨 앞 · 동 대신 실주소 · 확실하지 않으면 ⚠ 주소 확인</small></div>
+<div class="home"><div class="w">
+<div class="hd"><span class="ar">‹</span><div class="hc"><b>12/1(화) · 9조</b><span>주검 천○○ · 보조 김○○ · 2현장 6대 · 복귀 26.3km</span></div><span class="ar">›</span></div>
+<div class="row"><div class="top"><span class="t">10:00</span><span class="n">김해은혜학교</span><span class="k">정기</span></div><div class="i">김해시 화목동 ○○로 12 · 2대</div><div class="l">지사→30.8km</div><div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="row"><div class="top"><span class="t">11:30</span><span class="n">스위트캐슬</span><span class="k">정기</span></div><div class="i">김해시 봉황동 ○○길 5 · 1대</div><div class="l"><b>⚠ 주소 확인</b> · →5.2km</div><div class="go"><span class="tm">티맵</span><span class="kk">카카오</span><span class="nv">네이버</span></div></div>
+<div class="ft"><span>총 경로 62.3km</span><i>↻</i></div></div></div></div>
+</div></body></html>
