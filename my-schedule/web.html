@@ -1319,7 +1319,7 @@ window.addEventListener(
       <h1><span id="who0"></span>이번 주 검사 현장</h1>
     </div>
     <p>지사 검사 일정표(엑셀 또는 PDF)를 올리면 내 조의 현장만 골라 날짜별로 보여 줘요.</p>
-    <div class="field"><label for="name">내 이름</label><input id="name" value="" placeholder="예: 홍길동" autocomplete="name" enterkeyhint="done"></div>
+    <div class="field"><label for="name">내 이름</label><input id="name" value="" placeholder="예: 승돌이" autocomplete="name" enterkeyhint="done"></div>
     <div class="resume" id="resume" hidden></div>
     <label class="big" id="pick" for="file" role="button" tabindex="0">일정표 파일 고르기</label>
     <div class="drop" id="drop">PC에서는 파일을 여기에 끌어다 놓아도 돼요</div>
@@ -1336,7 +1336,7 @@ window.addEventListener(
       <div class="bar-in">
         <button type="button" class="themeb" id="themeBtn" aria-label="밝게/어둡게 바꾸기"></button>
         <div class="who"><small id="src">검사 일정표</small><b id="who">내 일정</b></div>
-        <div class="mode" id="modeSeg" role="group" aria-label="화면"><button type="button" data-m="easy">간단히</button><button type="button" data-m="full">자세히</button></div>
+        <div class="mode" id="modeSeg" role="group" aria-label="화면" hidden><button type="button" data-m="easy">간단히</button><button type="button" data-m="full">자세히</button></div>
       </div>
       <div class="bar-sub"><label class="ghost" id="repick" for="file" role="button" tabindex="0">일정표 바꾸기</label></div>
       <nav class="tabs" id="tabs" role="tablist" aria-label="날짜"></nav>
@@ -2254,7 +2254,7 @@ function render() {
     $('week').innerHTML = '';
     $('panel').innerHTML =
       `<div class="empty-day"><p class="note">${name ? `이 일정표에서 '${esc(name)}' 이름을 찾지 못했어요.<br>이름을 확인하거나 다른 일정표를 올려 주세요.` : '이름을 입력하면 내 조의 일정만 골라 보여 줘요.'}</p>
-      <div class="field" style="margin-top:14px;text-align:left"><label for="name2">내 이름</label><input id="name2" value="${esc(name)}" placeholder="예: 홍길동" autocomplete="name" enterkeyhint="done"></div></div>`;
+      <div class="field" style="margin-top:14px;text-align:left"><label for="name2">내 이름</label><input id="name2" value="${esc(name)}" placeholder="예: 승돌이" autocomplete="name" enterkeyhint="done"></div></div>`;
     $('name2').addEventListener('change', e => {
       $('name').value = e.target.value;
       store.set('sched.name', e.target.value.trim());
@@ -3162,7 +3162,7 @@ function themeIcon() {
 })();
 // ════════ 최신 버전 확인 ════════
 // 화면(PAGE_VER)은 lib/core.js 의 PAGE_VER 와 같게 올림 → 서버가 더 높으면 「새로고침」
-const PAGE_VER = '3.39';
+const PAGE_VER = '3.40';
 const verNum = v => String(v || '').replace(/[^\d.]/g, '').split('.').map(Number);
 const verNewer = (a, b) => { // a 가 b 보다 새 버전인가
   const x = verNum(a), y = verNum(b);
@@ -4023,7 +4023,7 @@ function nameAsk(note, local) {
   el.hidden = false;
   el.innerHTML = `<div class="pick-h">내 이름을<br>넣어 주세요</div>
     <p class="pick-sub">${esc(LINK.b)} 이번 주 일정표에서 내 일정만 찾아 보여 드려요.</p>
-    <input id="nmIn" class="pick-q name-in" placeholder="예: 홍길동" autocomplete="name" enterkeyhint="go">
+    <input id="nmIn" class="pick-q name-in" placeholder="예: 승돌이" autocomplete="name" enterkeyhint="go">
     <button type="button" class="big" id="nmGo">내 일정 보기</button>
     <p class="msg" id="nmMsg" role="status"></p>${pickMore(true)}`;
   const say = (t, err) => {
@@ -4086,7 +4086,7 @@ function fbSheet(kind) {
     <p class="ed-sub">담당자가 모아 보고 고쳐요. 고친 건 「업데이트 내역」에 올려요.</p>
     <div class="fb-kinds" role="group" aria-label="종류">${FB_KIND.map(k => `<button type="button" data-k="${k[0]}" aria-pressed="${k[0] === kind}">${k[1]}</button>`).join('')}</div>
     <label class="ed-f">내용<textarea id="fbText" rows="4" maxlength="600" placeholder="예: 여비입력에서 지난달을 누르면 하얀 화면만 나와요"></textarea></label>
-    <label class="ed-f">답을 받고 싶으면 이름 (안 써도 돼요)<input id="fbName" type="text" maxlength="20" autocomplete="off" placeholder="예: 김민준"></label>
+    <label class="ed-f">답을 받고 싶으면 이름 (안 써도 돼요)<input id="fbName" type="text" maxlength="20" autocomplete="off" placeholder="예: 승돌이"></label>
     <p class="fb-auto">함께 보내는 것: <b>${esc([br, m.os, m.app ? '앱 ' + m.app : '', '화면 ' + m.page, m.screen ? m.screen + ' 화면' : ''].filter(Boolean).join(' · '))}</b></p>
     <p class="msg err" id="fbMsg" role="status"></p>
     <div class="ed-btns"><button type="button" class="sh-x" data-a="x">취소</button><button type="button" class="ed-ok" data-a="ok">보내기</button></div></div>`;
@@ -4810,9 +4810,8 @@ $('name').addEventListener('input', () => {
   render();
 });
 (async () => {
-  // 처음 화면 모드: 지난번 고른 것, 없으면 링크·앱은 쉬운 화면
-  const ez0 = store.get('sched.easy');
-  document.body.classList.toggle('easy', ez0 ? ez0 === '1' : !!(LINK || APP));
+  // 「간단히」 화면은 없앰 — 모두 「자세히」 하나로 (예전에 간단히를 골랐던 사람도)
+  document.body.classList.remove('easy');
   syncMode();
   // 회사 메일 인증: 서버가 켜 두었고 이 휴대폰에 열쇠가 없으면 먼저 확인
   if (API) {
@@ -4857,7 +4856,6 @@ $('name').addEventListener('input', () => {
     // 이름 링크: 지사에 공유된 일정표로 바로 시작 (쉬운 화면이 기본)
     document.body.classList.add('linkmode');
     document.querySelector('#startView h1').innerHTML = `<span id="who0"></span>${esc(LINK.b)} 이번 주 검사 일정`;
-    if (!ez0) document.body.classList.toggle('easy', LINK.easy !== false);
     syncMode();
     // 웹은 이 휴대폰에 저장된 이름이 먼저 (예전 홈 화면 아이콘 주소에 남은 이름보다)
     if (LINK.n && !(!APP && store.get('sched.name'))) {
