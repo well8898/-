@@ -1292,7 +1292,7 @@ const fixesHas_ = (s, all, fixes) => !!fixes[all.indexOf(s)];
 async function withCoords_(key, data) {
   try {
     const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
-    const targets = (data.days || []).filter(d => d.iso >= today && d.stops && d.stops.length).slice(0, 7);
+    const targets = (data.days || []).filter(d => d.iso >= monOf_(today) && d.stops && d.stops.length).slice(0, 12);
     const need = [];
     let changed = false;
     const all = [];
