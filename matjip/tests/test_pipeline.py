@@ -111,3 +111,12 @@ def test_dept_column_overrides_filename():
     t = [["집행주체", "일자", "장소", "금액"], ["행정국장", "2025-03-04", "가나식당", "50,000"]]
     recs = table_records([t], source="창원시청", file="정보공개청구 결과.xlsx")
     assert recs[0].dept == "행정국장"
+
+
+def test_title_month():
+    from mjlib.collect import title_month
+    assert title_month("(성산도서관과)2026년 11월 업무추진비 집행내역") == "2026-11"
+    assert title_month("(진해구 웅동1동) 2025년 7~12월 업무추진비") == "2025-12"
+    assert title_month("(안전건설과) 2025년 10월~12월  업무추진비") == "2025-12"
+    assert title_month("(가정복지과) 2024.12월 업무추진비") == "2024-12"
+    assert title_month("업무추진비 공개") == ""

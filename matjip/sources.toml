@@ -1,4 +1,7 @@
 # 업무추진비 게시판 목록 — python run.py collect 가 읽습니다.
+
+# 지도에 넣을 기간의 시작일 (이전 집행은 build 할 때 뺌). 비우면 전체.
+since = "2026-06-01"
 #
 # list_url 채우는 법
 #   1) 브라우저로 기관 홈페이지 → 정보공개 → 업무추진비 게시판을 엽니다.
@@ -17,7 +20,7 @@ name = "창원시청"
 # https는 해외에서 막히고 http로는 열린다 (2026-12 확인). 부서별로 매달 PDF 하나씩 올라오는 게시판.
 list_url = "http://www.changwon.go.kr/cwportal/10312/10620/10629.web?&cpage={page}"
 pages = 2000
-min_year = 2025          # 제목의 연도가 이보다 앞선 게시글은 건너뜀
+since = "2026-06"        # 제목의 집행 연월이 이보다 앞선 게시글은 건너뜀
 title_pattern = "업무추진비"
 attach_pattern = "cmsfile/download"
 

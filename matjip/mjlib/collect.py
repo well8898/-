@@ -18,6 +18,15 @@ ATTACH_HREF = re.compile(r"(down|download|filedown|atchfile|fileid|attach)", re.
 ATTACH_EXT = re.compile(r"\.(pdf|hwpx?|xlsx?|xlsm|csv)\b", re.I)
 
 
+def title_month(title: str) -> str:
+    """제목에서 집행 연월(가장 늦은 달)을 'YYYY-MM'으로. '2026년 7~12월' → '2026-12'. 모르면 ''."""
+    m = re.search(r"(20\d{2})\s*[년.\-]?\s*(\d{1,2})\s*(?:월)?\s*(?:[~∼\-]\s*(\d{1,2})\s*월)?", title)
+    if not m:
+        return ""
+    mo = int(m.group(3) or m.group(2))
+    return f"{m.group(1)}-{mo:02d}" if 1 <= mo <= 12 else ""
+
+
 def safe(s: str, n: int = 80) -> str:
     s = re.sub(r'[\\/:*?"<>|\r\n\t]+', " ", s)
     return re.sub(r"\s+", " ", s).strip()[:n]
@@ -51,7 +60,7 @@ class Collector:
     def posts(self, src: dict) -> list[tuple[str, str]]:
         title_re = re.compile(src.get("title_pattern", "업무추진비"))
         id_re = re.compile(src["post_id_pattern"]) if src.get("post_id_pattern") else None
-        min_year = int(src.get("min_year", 0))
+        since = str(src.get("since", ""))  # "2026-06" → 2026년 6월 이후 게시글만
         found: dict[str, str] = {}
         old_pages = 0
         for page in range(1, int(src.get("pages", 3)) + 1):
@@ -73,10 +82,8 @@ class Collector:
                     post = urljoin(url, href)
                 else:
                     continue
-                if min_year:
-                    ys = [int(y) for y in re.findall(r"(20\d{2})", title)]
-                    if ys and max(ys) < min_year:
-                        continue
+                if since and title_month(title) and title_month(title) < since:
+                    continue
                 found.setdefault(post, title)
             if page % 10 == 0 or page == 1:
                 self.log(f"  목록 {page}쪽까지: 게시글 {len(found)}개")

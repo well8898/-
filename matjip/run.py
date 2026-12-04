@@ -66,8 +66,18 @@ def parse_raw(raw_dir: Path) -> tuple[list, list[str]]:
     return records, problems
 
 
-def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str = "") -> dict:
+def read_since() -> str:
+    p = HERE / "sources.toml"
+    return tomllib.loads(p.read_text(encoding="utf-8")).get("since", "") if p.exists() else ""
+
+
+def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str = "", use_since: bool = True) -> dict:
     records, problems = parse_raw(raw_dir)
+    since = read_since() if use_since else ""
+    if since:
+        n = len(records)
+        records = [r for r in records if not r.date or r.date >= since]
+        print(f"{since} 이후만: {n}건 → {len(records)}건")
     aliases = load_aliases(HERE / "aliases.csv")
     excludes = load_excludes(HERE / "exclude.txt")
     geo = Geocoder(cache)
@@ -146,7 +156,7 @@ def demo():
 
     demo_raw = HERE / "demo" / "raw"
     cache = make_demo(demo_raw, HERE / "demo" / "geocode_cache.json")
-    build(demo_raw, cache, today=date(2026, 11, 30), label="예시 데이터 (실제 가게 아님)")
+    build(demo_raw, cache, today=date(2026, 11, 30), label="예시 데이터 (실제 가게 아님)", use_since=False)
 
 
 def main():
