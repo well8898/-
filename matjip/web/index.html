@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>창원 공무원 맛집지도</title>
+<title>업무추진비 맛집찾기</title>
 <meta name="description" content="창원·진주·김해 시청 업무추진비 집행내역으로 본 자주 가는 식당 지도 (방문 빈도 1~5티어)">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
@@ -256,7 +256,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <div class="page">
 <nav class="nav">
   <div class="navl">
-    <div class="brand"><span class="logo" aria-hidden="true">맛</span><span id="brandtxt">공무원 맛집지도</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true">맛</span><span id="brandtxt">업무추진비 맛집찾기</span></div>
     <nav class="cities" id="cities" aria-label="도시 선택"></nav>
   </div>
   <div class="navlinks"><button class="navbtn" id="howto2" type="button">티어 기준</button></div>
@@ -351,8 +351,7 @@ const CITIES = {
 };
 const CITY_KEY = (() => { const k = new URLSearchParams(location.search).get('city'); return CITIES[k] ? k : 'changwon'; })();
 const CITY = CITIES[CITY_KEY];
-document.title = CITY.name + ' 공무원 맛집지도';
-$('brandtxt').textContent = CITY.name + ' 공무원 맛집지도';
+document.title = '업무추진비 맛집찾기 · ' + CITY.name;
 $('cities').innerHTML = Object.entries(CITIES).map(([k, c]) =>
   `<a href="?city=${k}"${k === CITY_KEY ? ' aria-current="page"' : ''}>${c.name}</a>`).join('');
 function load(){
