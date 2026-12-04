@@ -21,7 +21,7 @@ name = "창원시청"
 list_url = "http://www.changwon.go.kr/cwportal/10312/10620/10629.web?&cpage={page}"
 pages = 2000
 since = "2026-06"        # 제목의 집행 연월이 이보다 앞선 게시글은 건너뜀
-title_pattern = "업무추진비"
+title_pattern = "20\\d{2}.*업무추진비|업무추진비.*20\\d{2}"   # 메뉴 링크 '업무추진비 공개'는 제외
 attach_pattern = "cmsfile/download"
 
 [[source]]

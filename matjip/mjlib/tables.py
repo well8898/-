@@ -99,18 +99,49 @@ def _csv(path: Path) -> list[Table]:
     return [[r for r in rows if any(r)]]
 
 
+OCR_CACHE = Path(__file__).resolve().parents[1] / "cache" / "ocr"
+
+
 def _pdf(path: Path) -> list[Table]:
+    """글자가 든 PDF는 표를 바로 읽고, 스캔본은 OCR한다(결과는 cache/ocr에 저장)."""
+    import hashlib
+    import json
+
+    key = hashlib.sha1(path.read_bytes()).hexdigest()
+    cached = OCR_CACHE / f"{key}.json"
+    if cached.exists():
+        return json.loads(cached.read_text(encoding="utf-8"))
+    out, used_ocr = _pdf_read(path)
+    if used_ocr:
+        OCR_CACHE.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def _pdf_read(path: Path) -> tuple[list[Table], bool]:
     import pdfplumber
+
+    from . import ocr
+
+    used_ocr = False
 
     out = []
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
+            if not page.chars:  # 글자가 없는 쪽 = 스캔 그림 → OCR
+                if not ocr.available():
+                    raise RuntimeError("스캔한 PDF입니다. 글자 인식(OCR)을 하려면 tesseract(한국어)를 설치하세요.")
+                used_ocr = True
+                t = ocr.page_table(page.to_image(resolution=ocr.DPI).original)
+                if t:
+                    out.append(t)
+                continue
             for t in page.extract_tables():
                 rows = [[_cell(c) for c in r] for r in t]
                 rows = [r for r in rows if any(r)]
                 if rows:
                     out.append(rows)
-    return out
+    return out, used_ocr
 
 
 def _local(tag: str) -> str:

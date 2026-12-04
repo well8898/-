@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import csv
 import json
 import sys
@@ -47,6 +48,13 @@ def load_excludes(path: Path) -> set[str]:
         return set()
     return {place_key(l) for l in path.read_text(encoding="utf-8-sig").splitlines()
             if l.strip() and not l.startswith("#")}
+
+
+def org_from_file(name: str) -> str:
+    """수집기가 붙인 '게시글 제목__파일' 이름에서 부서: '(미래전략산업국 미래신산업과) 2026년…' → '미래전략산업국 미래신산업과'."""
+    title = name.split("__")[0]
+    m = re.match(r"\s*[(\[]([^)\]]+)[)\]]", title) or re.search(r"[(\[]([^)\]]*(과|국|실|동|면|읍|소|단|관|원|센터|담당관))[)\]]", title)
+    return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
 
 
 def parse_raw(raw_dir: Path) -> tuple[list, list[str]]:
@@ -103,9 +111,12 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
                        "카카오이름": (g or {}).get("kakao_name", ""), "주소": (g or {}).get("addr", "")})
         if reason:
             continue
+        org = org_from_file(r.file)
+        role = r.dept if r.dept and r.dept != "미상" and r.dept not in org else ""
         rows.append({
             "key": place_key(g["kakao_name"]) + "@" + g["addr"] if g else place_key(name),
-            "name": name, "branch": branch, "source": r.source, "dept": r.dept,
+            "name": name, "branch": branch, "source": r.source,
+            "org": org or r.dept, "dept": " · ".join(x for x in (org, role) if x) or r.dept,
             "date": r.date, "purpose": r.purpose, "people": r.people, "amount": r.amount,
             "geo": g, "category": guess_category(name, (g or {}).get("kakao_category", "")),
         })
@@ -124,6 +135,7 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
         "label": label,
         "period": [dates[0], dates[-1]] if dates else [],
         "sources": sorted({r["source"] for r in rows}),
+        "depts": len({(r["source"], r["org"]) for r in rows}),
         "counts": {"records": len(records), "food_records": len(rows), "places": len(places),
                    "mapped": sum(1 for p in places if p["lat"]), **summary(places)},
         "places": places,

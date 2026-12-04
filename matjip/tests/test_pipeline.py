@@ -120,3 +120,13 @@ def test_title_month():
     assert title_month("(안전건설과) 2025년 10월~12월  업무추진비") == "2025-12"
     assert title_month("(가정복지과) 2024.12월 업무추진비") == "2024-12"
     assert title_month("업무추진비 공개") == ""
+
+
+def test_ocr_cleanups():
+    from mjlib.ocr import tidy
+    from mjlib.records import parse_int
+    assert tidy("토 담 갈 비 찜") == "토담갈비찜"
+    assert tidy("해 쉬 커피 합 성 동 롯 데 캐 슬 점") == "해쉬커피합성동롯데캐슬점"
+    assert parse_int("140.000") == 140000
+    assert parse_int("1,430,000") == 1430000
+    assert parse_people("_ 4") == 4

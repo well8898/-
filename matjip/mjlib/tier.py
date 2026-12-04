@@ -56,7 +56,7 @@ def build_places(rows: list[dict], today: date | None = None) -> list[dict]:
         for r in rs:
             names[r["name"]] += 1
         geo = next((r["geo"] for r in rs if r.get("geo")), None)
-        whos = {(r["source"], r["dept"]) for r in rs}
+        whos = {(r["source"], r.get("org") or r["dept"]) for r in rs}
         raw = sum(recency_weight(r["date"], today) for r in rs)
         score = raw * diversity_bonus(len(whos))
         amounts = [r["amount"] for r in rs if r["amount"]]

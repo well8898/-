@@ -11,7 +11,7 @@ from .tables import Table
 # 열 이름 후보. 앞에 있는 낱말일수록 우선한다.
 COLUMNS = {
     "date": ["집행일시", "사용일시", "집행일자", "사용일자", "일시", "일자", "날짜", "사용일", "집행일"],
-    "place": ["사용장소", "집행장소", "사용처", "가맹점", "업소명", "상호", "업체", "장소", "집행처"],
+    "place": ["사용장소", "집행장소", "사용처", "가맹점", "거래처", "업소명", "상호", "업체", "장소", "집행처"],
     "purpose": ["집행목적", "사용목적", "집행내용", "사용내용", "목적", "내용", "사유", "건명"],
     "people": ["대상인원", "인원", "대상자", "집행대상", "대상", "참석"],
     "amount": ["집행금액", "사용금액", "집행액", "사용액", "금액"],
@@ -97,6 +97,8 @@ def parse_date(s: str, year: int | None = None, month: int | None = None) -> str
 
 
 def parse_int(s: str) -> int | None:
+    if re.fullmatch(r"\s*\d{1,3}([.,]\d{3})+\s*원?\s*", s):  # '140.000'(OCR) → 140000
+        s = re.sub(r"[.,]", "", s)
     s = s.replace(",", "")
     m = re.search(r"\d+", s)
     return int(m.group()) if m else None
@@ -106,7 +108,8 @@ def parse_people(s: str) -> int | None:
     m = re.search(r"(\d+)\s*(명|인)", s)
     if m:
         return int(m.group(1))
-    return parse_int(s) if re.fullmatch(r"[\d,\s]+", s) else None
+    nums = re.findall(r"\d+", s)
+    return int(nums[0]) if len(nums) == 1 and re.fullmatch(r"[\d,\s_.\-|]+", s) else None
 
 
 def _dept_text(stem: str) -> str:

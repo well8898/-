@@ -1,0 +1,241 @@
+<title>창원 공무원 맛집지도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — 공공 기록을 정리한 장부, 담백하고 촘촘하게
+   IDEA 관청 결재 장부: 괘선, 도장 같은 티어 표시, 숫자는 오른쪽 정렬
+   PICTURE 창원 지도 위 단골집 점 (티어별 크기·색), 위치 없으면 티어 막대
+   COLOUR 흰 바탕, 먹색 글씨, 인주 빨강(1티어) · 주황 · 남색 · 회청 · 회색
+   TYPE Noto Sans KR 800 제목 + Noto Sans KR 본문
+   LAYOUT 노트북: 제목·핵심 숫자 위, 왼쪽 목록 / 오른쪽 지도+상세. 휴대폰: 제목→지도→필터→목록 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#14171c,#eceef1);--sub:light-dark(#5b626c,#a3a9b2);--line:light-dark(#e3e5e8,#2c3036);--soft:light-dark(#f4f5f6,#1b1e22);--hi:light-dark(#fdf2f2,#2a1b1c);
+--t1:#c1121f;--t2:#e36414;--t3:#0b4f8a;--t4:#5f7fa0;--t5:#9aa3ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,36px) 14px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;max-width:1320px;margin:0 auto;border-bottom:2px solid var(--ink);padding-bottom:14px}
+h1{font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.lede{margin:8px 0 0;color:var(--sub);max-width:62ch}
+.lede b{color:var(--ink)}
+.kpis{display:flex;gap:22px;flex-wrap:wrap}
+.kpi b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{font-size:13px;color:var(--sub)}
+.note{max-width:1320px;margin:10px auto 0;font-size:13px;color:var(--sub)}
+.main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;max-width:1320px;margin:0 auto;padding-top:16px}
+.ctl{display:grid;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.4}
+.chip:focus-visible,.row:focus-visible{outline:2px solid var(--t3);outline-offset:2px}
+.f{display:flex;gap:6px;flex-wrap:wrap}
+.f input,.f select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--bg);color:var(--ink)}
+.f input{flex:1 1 160px}
+.list{margin-top:4px}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--soft)}
+.row.sel{background:var(--hi)}
+.seal{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.nm{font-weight:700}
+.sm{font-size:13px;color:var(--sub)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.n b{font-size:17px}
+.more{font:inherit;width:100%;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.side{position:sticky;top:12px;align-self:start;display:grid;gap:14px}
+.fig{position:relative;height:min(56vh,520px);border:1px solid var(--line);border-radius:8px;background:var(--soft);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--sub)}
+.detail{border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.detail h2{margin:4px 0 2px;font-size:22px;letter-spacing:-.01em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--soft);border-radius:6px;padding:7px 9px}
+.stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--sub)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{background:var(--soft);border-radius:4px;padding:2px 7px;font-size:13px}
+.btn{display:inline-block;padding:8px 12px;border-radius:6px;background:#fee500;color:#191600;font-weight:700;text-decoration:none;font-size:14px;margin:4px 0 8px}
+h3{font-size:14px;margin:14px 0 6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.how{max-width:1320px;margin:28px auto 0;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--sub);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px}
+.how b{color:var(--ink)}
+svg text{paint-order:stroke;stroke:var(--soft);stroke-width:4px;font-family:"Noto Sans KR",sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.top{grid-template-columns:minmax(0,1fr)}.fig{height:44vh}}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .12s}}
+</style>
+
+<div class="band">
+  <div class="top">
+    <div>
+      <h1 id="h1">창원 공무원 맛집지도</h1>
+      <p class="lede" id="lede">업무추진비 집행내역을 불러오는 중입니다…</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <p class="note" id="note"></p>
+
+  <div class="main">
+    <section>
+      <div class="ctl">
+        <div class="chips" id="chips"></div>
+        <div class="f">
+          <input id="q" type="search" placeholder="가게·동네·부서 검색" aria-label="검색">
+          <select id="cat" aria-label="음식 종류"><option value="">모든 종류</option></select>
+          <select id="sort" aria-label="정렬">
+            <option value="tier">티어순</option>
+            <option value="visits">방문 많은 순</option>
+            <option value="who">찾은 부서 많은 순</option>
+            <option value="recent">최근 방문순</option>
+            <option value="cheap">1인당 저렴한 순</option>
+          </select>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+      <button class="more" id="more" hidden>더 보기</button>
+    </section>
+    <aside class="side">
+      <div class="fig" id="fig"><svg id="map" role="img" aria-label="가게 위치 점 지도"></svg><div class="msg" id="mapmsg" hidden></div></div>
+      <div class="detail" id="detail"><p class="sm">목록이나 지도에서 가게를 고르면 방문 기록이 나옵니다.</p></div>
+    </aside>
+  </div>
+
+  <div class="how">
+    <p><b>어떻게 셌나</b><br>창원시청 누리집 ‘업무추진비 공개’ 게시판의 부서별 PDF를 모아 식당·카페 결제만 골랐습니다. 꽃집·마트·경조사·다과 구입은 뺐습니다.</p>
+    <p><b>티어</b><br>방문마다 1점(최근일수록 무겁게), 찾은 부서가 많을수록 최대 +60%. 점수 순위 상위 5% 1티어, 15% 2티어, 35% 3티어, 65% 4티어, 나머지 5티어. 1번만 간 곳은 4티어까지입니다.</p>
+    <p><b>읽을 때 주의</b><br>자주 간 곳이 꼭 맛있는 곳은 아닙니다. 청사와 가깝고 단체석이 있으며 예산 기준에 맞는 곳이 많이 잡힙니다. 스캔본 PDF는 글자 인식으로 읽어 가게 이름이 조금 틀릴 수 있습니다.</p>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => n == null ? '-' : n.toLocaleString('ko-KR') + '원';
+const dot = d => (d || '').replace(/-/g, '.');
+const TC = t => getComputedStyle(document.documentElement).getPropertyValue('--t' + t).trim();
+const PAGE = 80;
+const DISTRICTS = [['의창구',35.262,128.630],['성산구',35.205,128.690],['마산회원구',35.240,128.565],['마산합포구',35.175,128.540],['진해구',35.130,128.705]];
+let D, sel = null, shown = PAGE, list = [];
+const st = { tiers: new Set([1,2,3,4,5]), q: '', cat: '', sort: 'tier' };
+
+function filtered(){
+  const q = st.q.trim().toLowerCase();
+  const by = {
+    tier: (a,b) => a.tier-b.tier || b.score-a.score,
+    visits: (a,b) => b.visits-a.visits || a.tier-b.tier,
+    who: (a,b) => b.who_count-a.who_count || b.visits-a.visits,
+    recent: (a,b) => (b.last||'').localeCompare(a.last||''),
+    cheap: (a,b) => (a.per_head ?? 1e12) - (b.per_head ?? 1e12),
+  }[st.sort];
+  return D.places.filter(p => st.tiers.has(p.tier) && (!st.cat || p.category === st.cat) &&
+    (!q || [p.name, p.addr, ...(p.written_as||[]), ...(p.who||[])].join(' ').toLowerCase().includes(q))).sort(by);
+}
+
+function renderList(){
+  list = filtered();
+  const part = list.slice(0, shown);
+  $('list').innerHTML = part.length ? part.map(p => `
+    <div class="row${sel===p.id?' sel':''}" data-id="${esc(p.id)}" tabindex="0" role="button">
+      <div class="seal" style="background:${TC(p.tier)}">${p.tier}</div>
+      <div><div class="nm">${esc(p.name)}</div><div class="sm">${esc(p.category)} · 부서 ${p.who_count}곳${p.addr ? ' · ' + esc(shortAddr(p.addr)) : ''}</div></div>
+      <div class="n"><b>${p.visits}</b><span class="sm">회</span><div class="sm">${p.per_head ? won(p.per_head) + '/인' : ''}</div></div>
+    </div>`).join('') : '<p class="sm" style="padding:20px 4px">조건에 맞는 가게가 없습니다.</p>';
+  $('more').hidden = list.length <= shown;
+  $('more').textContent = `더 보기 (${(list.length - shown).toLocaleString()}곳 남음)`;
+  drawMap();
+}
+
+function shortAddr(a){ return a.replace(/^경(상)?남(도)?\s*/, '').replace(/^창원시\s*/, ''); }
+
+function drawMap(){
+  const svg = $('map'), box = $('fig');
+  const pts = list.filter(p => p.lat != null);
+  if (!D.places.some(p => p.lat != null)) {
+    svg.innerHTML = '';
+    $('mapmsg').hidden = false;
+    $('mapmsg').innerHTML = `<div><b style="color:var(--ink)">위치는 준비 중입니다</b><br>가게 위치 찾기(카카오 검색)를 마치면 여기에 점 지도가 나옵니다.<br>지금은 왼쪽 목록에서 티어와 방문 기록을 볼 수 있습니다.</div>`;
+    return;
+  }
+  $('mapmsg').hidden = true;
+  const W = box.clientWidth, H = box.clientHeight, m = 26;
+  const all = D.places.filter(p => p.lat != null);
+  const la = all.map(p => p.lat), ln = all.map(p => p.lng);
+  const [y0, y1, x0, x1] = [Math.min(...la), Math.max(...la), Math.min(...ln), Math.max(...ln)];
+  const k = Math.cos(35.2 * Math.PI / 180);
+  const sx = (W - 2*m) / Math.max((x1 - x0) * k, 1e-4), sy = (H - 2*m) / Math.max(y1 - y0, 1e-4), s = Math.min(sx, sy);
+  const ox = (W - (x1 - x0) * k * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+  const X = lng => ox + (lng - x0) * k * s, Y = lat => H - oy - (lat - y0) * s;
+  const r = t => [0, 9, 7, 5.5, 4.5, 3.5][t];
+  const labels = DISTRICTS.filter(([, a, b]) => a >= y0-.02 && a <= y1+.02 && b >= x0-.02 && b <= x1+.02)
+    .map(([n, a, b]) => `<text x="${X(b)}" y="${Y(a)}" text-anchor="middle" font-size="14" fill="var(--sub)" opacity=".8">${n}</text>`).join('');
+  const dots = [...pts].sort((a,b) => b.tier - a.tier).map(p =>
+    `<circle data-id="${esc(p.id)}" cx="${X(p.lng).toFixed(1)}" cy="${Y(p.lat).toFixed(1)}" r="${r(p.tier) + (sel===p.id?3:0)}" fill="${TC(p.tier)}" fill-opacity="${p.tier<=2?.95:.75}" stroke="${sel===p.id?'var(--ink)':'var(--bg)'}" stroke-width="${sel===p.id?2.5:1}" style="cursor:pointer"><title>${esc(p.name)} · ${p.tier}티어 · ${p.visits}회</title></circle>`).join('');
+  const top = pts.filter(p => p.tier === 1).slice(0, 8).map(p =>
+    `<text x="${X(p.lng)+11}" y="${Y(p.lat)+5}" font-size="13" font-weight="700" fill="var(--ink)">${esc(p.name)}</text>`).join('');
+  svg.innerHTML = labels + dots + top;
+}
+
+function open(id){
+  const p = D.places.find(x => x.id === id); if (!p) return;
+  sel = id;
+  document.querySelectorAll('.row').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+  drawMap();
+  const kakao = p.url || ('https://map.kakao.com/?q=' + encodeURIComponent('창원 ' + p.name));
+  $('detail').innerHTML = `
+    <div class="sm"><span class="seal" style="display:inline-grid;width:auto;height:auto;border-radius:4px;padding:1px 8px;background:${TC(p.tier)}">${p.tier}티어</span> ${esc(p.category)}</div>
+    <h2>${esc(p.name)}</h2>
+    <div class="sm">${esc(p.addr || '위치 확인 전')}${p.phone ? ' · ' + esc(p.phone) : ''}</div>
+    <div class="stats">
+      <div class="stat"><b>${p.visits}회</b><span>방문</span></div>
+      <div class="stat"><b>${p.who_count}곳</b><span>찾은 부서</span></div>
+      <div class="stat"><b>${p.per_head ? won(p.per_head) : '-'}</b><span>1인당 평균</span></div>
+      <div class="stat"><b>${won(p.amount_total)}</b><span>쓴 돈 합계</span></div>
+      <div class="stat"><b>${dot(p.last)}</b><span>마지막 방문</span></div>
+    </div>
+    <a class="btn" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵에서 보기</a>
+    <h3>찾은 부서</h3><div class="tags">${p.who.map(w => `<span class="tag">${esc(w.replace(/^창원시청\s*/, ''))}</span>`).join('')}</div>
+    ${(p.written_as||[]).length > 1 ? `<h3>내역에 적힌 이름</h3><div class="tags">${p.written_as.map(w => `<span class="tag">${esc(w)}</span>`).join('')}</div>` : ''}
+    <h3>방문 기록${p.history.length < p.visits ? ` <span class="sm">(최근 ${p.history.length}건)</span>` : ''}</h3>
+    <div class="scroll"><table><thead><tr><th class="r">날짜</th><th>부서</th><th>목적</th><th class="r">인원</th><th class="r">금액</th></tr></thead><tbody>
+    ${p.history.map(h => `<tr><td class="r">${esc(dot(h.date).slice(5))}</td><td>${esc(h.dept)}</td><td>${esc(h.purpose)}</td><td class="r">${h.people ?? ''}</td><td class="r">${h.amount ? h.amount.toLocaleString('ko-KR') : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  if (matchMedia('(max-width:860px)').matches) $('detail').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function setup(){
+  const c = D.counts, top = D.places[0];
+  const per = D.period.length ? `${dot(D.period[0])} ~ ${dot(D.period[1])}` : '';
+  $('lede').innerHTML = top
+    ? `${esc(per)} 창원시청 부서들의 식사 결제 <b>${c.food_records.toLocaleString()}건</b>을 가게별로 셌습니다. 가장 자주 찾은 곳은 <b>${esc(top.name)}</b>(${top.visits}회, 부서 ${top.who_count}곳)입니다.`
+    : '집행내역이 아직 없습니다.';
+  $('kpis').innerHTML = [[c.places.toLocaleString() + '곳', '가게'], [c.food_records.toLocaleString() + '건', '식사 결제'], [D.depts ? D.depts + '곳' : '-', '부서'], [c.tier1 + '곳', '1티어']]
+    .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('note').textContent = `출처: 창원시청 누리집 업무추진비 공개 게시판 · 갱신 ${D.generated}` + (D.label ? ' · ' + D.label : '');
+  $('chips').innerHTML = [1,2,3,4,5].map(t => `<button class="chip" data-t="${t}" aria-pressed="true"><i style="background:${TC(t)}"></i>${t}티어 <span class="sm">${c['tier'+t]}</span></button>`).join('');
+  $('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const t = +b.dataset.t;
+    st.tiers.has(t) ? st.tiers.delete(t) : st.tiers.add(t); if (!st.tiers.size) st.tiers = new Set([1,2,3,4,5]);
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', st.tiers.has(+x.dataset.t))); shown = PAGE; renderList(); };
+  const cats = {}; D.places.forEach(p => cats[p.category] = (cats[p.category] || 0) + 1);
+  $('cat').insertAdjacentHTML('beforeend', Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([k,n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join(''));
+  $('q').oninput = e => { st.q = e.target.value; shown = PAGE; renderList(); };
+  $('cat').onchange = e => { st.cat = e.target.value; shown = PAGE; renderList(); };
+  $('sort').onchange = e => { st.sort = e.target.value; renderList(); };
+  $('more').onclick = () => { shown += PAGE; renderList(); };
+  $('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
+  $('list').onkeydown = e => { if (e.key === 'Enter') { const r = e.target.closest('.row'); if (r) open(r.dataset.id); } };
+  $('map').onclick = e => { const c = e.target.closest('circle'); if (c) open(c.dataset.id); };
+  new ResizeObserver(drawMap).observe($('fig'));
+  renderList();
+  if (top) open(top.id);
+}
+
+fetch('places.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => { D = d; setup(); })
+  .catch(e => { $('lede').textContent = '데이터를 불러오지 못했습니다 (' + e.message + ').'; });
+}
+</script>
