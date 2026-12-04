@@ -15,8 +15,10 @@ FOOD_GROUPS = {"FD6", "CE7"}  # 음식점, 카페
 
 
 class Geocoder:
-    def __init__(self, cache_path: Path, api_key: str | None = None, region_word: str = "창원"):
+    def __init__(self, cache_path: Path, api_key: str | None = None, region_word: str = "창원",
+                 rect: str = CHANGWON_RECT):
         self.cache_path = cache_path
+        self.rect = rect
         self.api_key = api_key if api_key is not None else os.environ.get("KAKAO_REST_API_KEY", "")
         self.region_word = region_word
         self.cache: dict[str, dict | None] = {}
@@ -79,7 +81,7 @@ class Geocoder:
         self.calls += 1
         r = requests.get(
             KAKAO_URL,
-            params={"query": query, "rect": CHANGWON_RECT, "size": 15},
+            params={"query": query, "rect": self.rect, "size": 15},
             headers={"Authorization": f"KakaoAK {self.api_key}"},
             timeout=15,
         )
@@ -89,7 +91,7 @@ class Geocoder:
         r.raise_for_status()
         time.sleep(0.05)
         docs = r.json().get("documents", [])
-        best = pick_best(name, docs)
+        best = pick_best(name, docs, self.region_word)
         if not best:
             return None
         return {
@@ -107,13 +109,13 @@ def _k(s: str) -> str:
     return re.sub(r"[\s\-·.()\[\]]", "", s).lower()
 
 
-def pick_best(name: str, docs: list[dict]) -> dict | None:
-    """검색 결과 중 이름이 맞고 창원에 있는 곳을 고른다. 음식점·카페를 우선한다."""
+def pick_best(name: str, docs: list[dict], region_word: str = "창원") -> dict | None:
+    """검색 결과 중 이름이 맞고 그 시(region_word)에 있는 곳을 고른다. 음식점·카페를 우선한다."""
     want = _k(name)
     scored = []
     for d in docs:
         addr = d.get("address_name", "")
-        if "창원" not in addr:
+        if region_word not in addr:
             continue
         got = _k(d.get("place_name", ""))
         if got == want:

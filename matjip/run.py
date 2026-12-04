@@ -30,6 +30,16 @@ RAW = HERE / "raw"
 OUT = HERE / "output"
 WEB_DATA = HERE / "web" / "data"
 
+# 시별 설정: raw 폴더, 출처 이름, 카카오 검색 범위(서경도,남위도,동경도,북위도), 웹 데이터 파일
+CITIES = {
+    "changwon": {"raw": "창원시청", "source": "창원시청", "word": "창원",
+                 "rect": "128.40,35.02,128.86,35.40", "cache": "geocode.json", "out": "places"},
+    "jinju": {"raw": "jinju", "source": "진주시청", "word": "진주",
+              "rect": "127.93,35.03,128.37,35.32", "cache": "geocode_jinju.json", "out": "jinju", "until": "2026-11-30"},
+    "gimhae": {"raw": "gimhae", "source": "김해시청", "word": "김해",
+               "rect": "128.65,35.14,129.02,35.40", "cache": "geocode_gimhae.json", "out": "gimhae", "until": "2026-11-30"},
+}
+
 
 def load_aliases(path: Path) -> dict[str, str]:
     """aliases.csv: 적힌이름,대표이름 — 같은 가게인데 다르게 적힌 것을 손으로 묶을 때."""
@@ -57,11 +67,37 @@ def org_from_file(name: str) -> str:
     return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
 
 
-def parse_raw(raw_dir: Path) -> tuple[list, list[str]]:
+ROLE_TAIL = ("과장", "동장", "면장", "읍장", "소장", "단장", "관장", "실장", "국장", "센터장")
+
+
+def org_from_title(title: str) -> str:
+    """'2026년 6월 평거동장 업무추진비 집행내역' → '평거동', '도로과 업무(시책)추진비 …' → '도로과'."""
+    t = re.sub(r"20\d{2}\s*년\s*(\d{1,2}\s*(~\s*\d{1,2}\s*)?월|\d\s*분기)?", " ", title)
+    t = re.split(r"업무\s*(\(|추진|집행)", t)[0]
+    t = re.sub(r"[(\[]\s*20\d{2}[^)\]]*[)\]]", " ", t)
+    t = re.sub(r"\s+", " ", t).strip(" -_·")
+    for tail in ROLE_TAIL:
+        if t.endswith(tail) and len(t) > len(tail):
+            t = t[: -len(tail)] + tail[:-1] if tail != "센터장" else t[:-1]
+            break
+    return t
+
+
+def load_titles(raw_dir: Path) -> dict[str, str]:
+    """수집 목록(index.csv)의 파일명 → 게시글 제목."""
+    p = raw_dir / "index.csv"
+    if not p.exists():
+        return {}
+    with p.open(encoding="utf-8-sig") as f:
+        return {r["파일명"]: r["게시글제목"] for r in csv.DictReader(f) if r.get("파일명")}
+
+
+def parse_raw(raw_dir: Path, source_name: str = "") -> tuple[list, list[str]]:
     records, problems = [], []
-    files = sorted(p for p in raw_dir.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
+    files = sorted(p for p in raw_dir.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED
+                   and p.name != "index.csv")
     for p in files:
-        source = p.parent.name if p.parent != raw_dir else "기타"
+        source = source_name or (p.parent.name if p.parent != raw_dir else "기타")
         try:
             recs = table_records(read_tables(p), source=source, file=p.name)
         except Exception as e:  # noqa: BLE001
@@ -93,17 +129,23 @@ def fix_future_years(records, today: str) -> int:
     return n
 
 
-def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str = "", use_since: bool = True) -> dict:
-    records, problems = parse_raw(raw_dir)
+def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str = "", use_since: bool = True,
+          city: dict | None = None) -> dict:
+    city = city or {}
+    records, problems = parse_raw(raw_dir, city.get("source", ""))
+    titles = load_titles(raw_dir)
     fix_future_years(records, (today or date.today()).isoformat())
     since = read_since() if use_since else ""
     if since:
         n = len(records)
         records = [r for r in records if not r.date or r.date >= since]
         print(f"{since} 이후만: {n}건 → {len(records)}건")
+    until = city.get("until")
+    if until:
+        records = [r for r in records if not r.date or r.date <= until]
     aliases = load_aliases(HERE / "aliases.csv")
     excludes = load_excludes(HERE / "exclude.txt")
-    geo = Geocoder(cache)
+    geo = Geocoder(cache, region_word=city.get("word", "창원"), **({"rect": city["rect"]} if city.get("rect") else {}))
     if not geo.api_key:
         print("※ KAKAO_REST_API_KEY가 없어 캐시에 없는 가게는 지도에 안 나옵니다 (목록에는 나옴).")
 
@@ -130,8 +172,8 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
             reg = geo.region(g["lat"], g["lng"])
             if reg:
                 g.update(reg)  # 캐시 항목에도 구·동이 저장됨
-        org = org_from_file(r.file)
-        role = r.dept if r.dept and r.dept != "미상" and r.dept not in org else ""
+        org = org_from_title(titles[r.file]) if r.file in titles else org_from_file(r.file)
+        role = r.dept if r.dept and r.dept != "미상" and r.dept not in org and org not in r.dept else ""
         rows.append({
             "key": place_key(g["kakao_name"]) + "@" + g["addr"] if g else place_key(name),
             "name": name, "branch": branch, "source": r.source,
@@ -141,7 +183,8 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
         })
     geo.save()
 
-    with (OUT / "집행내역_검토용.csv").open("w", encoding="utf-8-sig", newline="") as f:
+    sfx0 = "" if city.get("out", "places") == "places" else "_" + city["out"]
+    with (OUT / f"집행내역_검토용{sfx0}.csv").open("w", encoding="utf-8-sig", newline="") as f:
         if review:
             w = csv.DictWriter(f, fieldnames=list(review[0]))
             w.writeheader()
@@ -161,10 +204,12 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
     }
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    (WEB_DATA / "places.json").write_text(js, encoding="utf-8")
+    out = city.get("out", "places")
+    (WEB_DATA / f"{out}.json").write_text(js, encoding="utf-8")
     # file:// 로 열어도 되도록 같은 내용을 스크립트로도 저장
-    (WEB_DATA / "places.js").write_text(f"window.MATJIP_DATA={js};\n", encoding="utf-8")
-    (OUT / "문제파일.txt").write_text("\n".join(problems) or "없음\n", encoding="utf-8")
+    (WEB_DATA / f"{out}.js").write_text(f"window.MATJIP_DATA={js};\n", encoding="utf-8")
+    sfx = "" if out == "places" else f"_{out}"
+    (OUT / f"문제파일{sfx}.txt").write_text("\n".join(problems) or "없음\n", encoding="utf-8")
 
     c = data["counts"]
     print(f"식당 집행 {c['food_records']}건 → 가게 {c['places']}곳 (지도 표시 {c['mapped']}곳)")
@@ -193,11 +238,15 @@ def demo():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["collect", "build", "demo"])
+    ap.add_argument("--city", choices=[*CITIES, "all"], default="all", help="build 할 시 (기본: 전부)")
     a = ap.parse_args()
     if a.cmd == "collect":
         collect()
     elif a.cmd == "build":
-        build(RAW, HERE / "cache" / "geocode.json")
+        for key, c in CITIES.items():
+            if a.city in ("all", key) and (RAW / c["raw"]).exists():
+                print(f"\n=== {c['source']} ===")
+                build(RAW / c["raw"], HERE / "cache" / c["cache"], city=c)
     else:
         demo()
 

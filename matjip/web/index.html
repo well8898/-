@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>창원 공무원 맛집지도</title>
-<meta name="description" content="창원시청·경남도청 등 공공기관 업무추진비 집행내역으로 본 자주 가는 식당 지도 (방문 빈도 1~5티어)">
+<meta name="description" content="창원·진주·김해 시청 업무추진비 집행내역으로 본 자주 가는 식당 지도 (방문 빈도 1~5티어)">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,11 @@ a{color:var(--link)}
 .navlinks{display:flex;gap:6px}
 .navbtn{border:0;background:none;padding:8px 12px;border-radius:10px;font-size:15px;color:var(--sub2);cursor:pointer}
 .navbtn:hover{background:var(--soft)}
+.navl{display:flex;align-items:center;gap:20px;min-width:0}
+.cities{display:flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px}
+.cities a{padding:6px 14px;border-radius:8px;font-size:14.5px;font-weight:600;color:var(--sub);text-decoration:none;white-space:nowrap}
+.cities a:hover{color:var(--ink)}
+.cities a[aria-current=page]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .app{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;padding:20px 32px 24px;max-width:1680px;width:100%;margin:0 auto}
 .side{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
 .card{background:var(--panel);border-radius:20px}
@@ -160,6 +165,11 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .brand{font-size:17px;gap:8px}
   .logo{width:26px;height:26px;border-radius:8px;font-size:13px}
   .navbtn{font-size:15px;padding:8px 10px;color:var(--sub)}
+  .nav{gap:10px;padding:0 12px 0 16px}
+  .navl{gap:10px;flex:1;justify-content:space-between}
+  .brand{font-size:16px;white-space:nowrap}
+  .cities a{padding:6px 10px;font-size:14px}
+  .navlinks{display:none}
   /* 화면 끝까지 꽉 찬 흰 영역 + 회색 간격 */
   .app{display:block;padding:0}
   /* 지도는 화면 전체, 목록은 그 위에 올라온 시트 */
@@ -245,7 +255,10 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <body>
 <div class="page">
 <nav class="nav">
-  <div class="brand"><span class="logo" aria-hidden="true">맛</span>창원 공무원 맛집지도</div>
+  <div class="navl">
+    <div class="brand"><span class="logo" aria-hidden="true">맛</span><span id="brandtxt">공무원 맛집지도</span></div>
+    <nav class="cities" id="cities" aria-label="도시 선택"></nav>
+  </div>
   <div class="navlinks"><button class="navbtn" id="howto2" type="button">티어 기준</button></div>
 </nav>
 <div class="app" id="app">
@@ -316,7 +329,6 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
-<script src="data/places.js"></script>
 <script>
 (function(){
 const TC = t => getComputedStyle(document.documentElement).getPropertyValue('--t'+t).trim();
@@ -331,9 +343,26 @@ const state = { tiers: new Set([1,2,3,4,5]), q:'', cat:'', sort:'tier', dong:'' 
 try { const s = JSON.parse(localStorage.getItem('matjip-filter')||'null'); if (s) { state.tiers = new Set(s.tiers); state.sort = (s.sort && s.sort !== 'near') ? s.sort : 'tier'; } } catch(e) {}
 const saveState = () => { try { localStorage.setItem('matjip-filter', JSON.stringify({tiers:[...state.tiers], sort:state.sort})); } catch(e) {} };
 
-async function load(){
-  if (window.MATJIP_DATA) return window.MATJIP_DATA;
-  const r = await fetch('data/places.json'); return r.json();
+// 도시: 주소의 ?city= 로 고름 (공유해도 같은 도시가 열림)
+const CITIES = {
+  changwon: { name: '창원', file: 'data/places.js', center: [35.2290, 128.6808], hall: '창원시청' },
+  jinju:    { name: '진주', file: 'data/jinju.js',  center: [35.1802, 128.1076], hall: '진주시청' },
+  gimhae:   { name: '김해', file: 'data/gimhae.js', center: [35.2285, 128.8894], hall: '김해시청' },
+};
+const CITY_KEY = (() => { const k = new URLSearchParams(location.search).get('city'); return CITIES[k] ? k : 'changwon'; })();
+const CITY = CITIES[CITY_KEY];
+document.title = CITY.name + ' 공무원 맛집지도';
+$('brandtxt').textContent = CITY.name + ' 공무원 맛집지도';
+$('cities').innerHTML = Object.entries(CITIES).map(([k, c]) =>
+  `<a href="?city=${k}"${k === CITY_KEY ? ' aria-current="page"' : ''}>${c.name}</a>`).join('');
+function load(){
+  return new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = CITY.file;
+    s.onload = () => window.MATJIP_DATA ? ok(window.MATJIP_DATA) : fail('데이터 없음');
+    s.onerror = () => fail(CITY.file);
+    document.head.appendChild(s);
+  });
 }
 
 // 내 위치
@@ -440,16 +469,16 @@ function showPins(){
   cluster.addLayers(DATA.places.filter(p => markers[p.id] && shown.has(p.id)).map(p => markers[p.id]));
 }
 
-function shortAddr(a){ return (a||'').replace(/^경(상)?남(도)?\s*/, '').replace(/^창원시\s*/, ''); }
+function shortAddr(a){ return (a||'').replace(/^경(상)?남(도)?\s*/, '').replace(/^(창원|진주|김해)시\s*/, ''); }
 
 function open(id, pan){
   const p = DATA.places.find(x => x.id === id); if (!p) return;
   selected = id;
   showPins();
   document.querySelectorAll('.item').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
-  const kakao = p.url ? p.url.replace(/^http:/, 'https:') : ('https://map.kakao.com/?q=' + encodeURIComponent('창원 ' + p.name));
+  const kakao = p.url ? p.url.replace(/^http:/, 'https:') : ('https://map.kakao.com/?q=' + encodeURIComponent(CITY.name + ' ' + p.name));
   const menu = p.url ? kakao + '#menuInfo' : kakao;
-  const naver = 'https://map.naver.com/p/search/' + encodeURIComponent('창원 ' + p.name);
+  const naver = 'https://map.naver.com/p/search/' + encodeURIComponent(CITY.name + ' ' + p.name);
   const avgPeople = (() => { const xs = p.history.map(h => h.people).filter(Boolean); return xs.length ? Math.round(xs.reduce((a,b)=>a+b,0)/xs.length) : null; })();
   const route = p.lat ? `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.lat},${p.lng}` : null;
   $('detail').innerHTML = `
@@ -634,8 +663,8 @@ function setup(){
   render();
   initSheet();
   map.invalidateSize();
-  // 처음 화면: 창원시청 주변을 가까이 (휴대폰 16, PC 15.5)
-  const z0 = isMobile() ? 16 : 15.5, c0 = L.latLng(35.2290, 128.6808);
+  // 처음 화면: 시청 주변을 가까이 (휴대폰 16, PC 15.5)
+  const z0 = isMobile() ? 16 : 15.5, c0 = L.latLng(CITY.center);
   if (isMobile()) {
     // 목록 시트가 아래 절반을 덮으므로, 시청 주변이 보이는 윗부분 가운데에 오도록 중심을 아래로 내림
     const pt = map.project(c0, z0).add([0, Math.round(innerHeight * 0.24)]);
