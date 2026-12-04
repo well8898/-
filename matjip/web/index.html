@@ -125,7 +125,7 @@ footer{font-size:12px;color:var(--sub);padding:8px 12px 4px}
 .stat{background:var(--soft2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column-reverse}
 .stat b{display:block;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat span{font-size:13px;color:var(--sub)}
-.btns{display:flex;gap:8px;margin-bottom:6px}
+.btns{display:flex;gap:8px;margin-top:10px}
 .btn{flex:1;text-align:center;padding:12px;border-radius:12px;border:0;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;background:var(--soft);cursor:pointer}
 .btn:hover{background:var(--line)}
 .btn.primary{background:var(--blue);color:#fff}
@@ -217,7 +217,8 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .stat{flex-direction:row-reverse;justify-content:space-between;align-items:center;background:none;border-radius:0;padding:13px 0;border-bottom:1px solid var(--soft)}
   .stat span{font-size:15.5px;color:var(--sub2)}
   .stat b{font-size:16.5px}
-  .btns{position:sticky;bottom:0;background:var(--panel);margin:0 -20px;padding:12px 20px 14px;gap:8px}
+  .btns{margin:8px 0 0;gap:8px}
+  .dh{border-bottom:1px solid var(--soft);padding-bottom:14px}
   .btn{padding:15px 8px;font-size:15.5px;border-radius:14px;white-space:nowrap}
   .btn.primary{flex:1.5}
   h3{font-size:17px;margin:22px 0 10px}
@@ -457,6 +458,11 @@ function open(id, pan){
       <h2>${esc(p.name)}${p.branch ? ` <span class="sm">${esc(p.branch)}</span>`:''}</h2>
       <div class="sm">부서 ${p.who_count}곳이 ${p.visits}번 찾았어요 · ${esc(p.addr || '위치 미확인')}${p.phone ? ' · ' + esc(p.phone) : ''}</div>
       <button class="close" id="dclose" aria-label="닫기">×</button>
+      <div class="btns">
+        <a class="btn primary" href="${esc(menu)}" target="_blank" rel="noopener">메뉴·리뷰</a>
+        <a class="btn" href="${esc(naver)}" target="_blank" rel="noopener">네이버 리뷰</a>
+        ${route ? `<a class="btn" href="${esc(route)}" target="_blank" rel="noopener">길찾기</a>` : ''}
+      </div>
     </div>
     <div class="db">
       <div class="stats">
@@ -467,11 +473,6 @@ function open(id, pan){
         <div class="stat"><b>${avgPeople ? avgPeople + '명' : '-'}</b><span>평균 인원</span></div>
         <div class="stat"><b>${p.last ? p.last.slice(2).replace(/-/g,'.') : '-'}</b><span>마지막 방문</span></div>
       </div>
-      <div class="btns">
-        <a class="btn primary" href="${esc(menu)}" target="_blank" rel="noopener">메뉴·리뷰</a>
-        <a class="btn" href="${esc(naver)}" target="_blank" rel="noopener">네이버 리뷰</a>
-        ${route ? `<a class="btn" href="${esc(route)}" target="_blank" rel="noopener">길찾기</a>` : ''}
-      </div>
       <h3>찾은 부서·기관</h3>
       <div class="tags">${p.who.map(w => `<span class="tag">${esc(DATA.sources.length === 1 ? w.replace(DATA.sources[0] + ' ', '') : w)}</span>`).join('')}</div>
       ${p.written_as && p.written_as.length > 1 ? `<h3>내역에 적힌 이름</h3><div class="tags">${p.written_as.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}</div>` : ''}
@@ -481,7 +482,7 @@ function open(id, pan){
     </div>`;
   $('detail').classList.add('open');
   $('dclose').onclick = close;
-  if (isMobile()) setSheet('peek');
+  if (isMobile()) { if (sheetState !== 'hide') prevSheet = sheetState; setSheet('hide'); }
   map.invalidateSize();
   if (pan && p.lat) {
     map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), { animate: false });
@@ -510,10 +511,10 @@ function drawPicker(){
 
 // ── 휴대폰: 끌어서 올리고 내리는 목록 시트 ──
 const isMobile = () => matchMedia('(max-width:820px)').matches;
-let sheetState = 'half';
+let sheetState = 'half', prevSheet = 'half';
 function sheetPos(st){
   const H = $('sheet').offsetHeight;
-  return { full: 0, half: Math.max(0, H - Math.round(innerHeight * 0.5)), peek: H - 104 }[st];
+  return { full: 0, half: Math.max(0, H - Math.round(innerHeight * 0.5)), peek: H - 104, hide: H + 40 }[st];
 }
 function setSheet(st){
   sheetState = st;
@@ -576,7 +577,7 @@ function setDong(v){
   } else bar.classList.remove('on');
 }
 
-function close(){ $('detail').classList.remove('open'); map.invalidateSize(); selected = null; showPins(); document.querySelectorAll('.item.sel').forEach(e=>e.classList.remove('sel')); }
+function close(){ $('detail').classList.remove('open'); if (isMobile() && sheetState === 'hide') setSheet(prevSheet === 'hide' ? 'half' : prevSheet); map.invalidateSize(); selected = null; showPins(); document.querySelectorAll('.item.sel').forEach(e=>e.classList.remove('sel')); }
 
 function setup(){
   const c = DATA.counts;
