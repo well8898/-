@@ -1,0 +1,7 @@
+requests
+beautifulsoup4
+lxml
+openpyxl
+xlrd
+pdfplumber
+# .hwp(옛 한글) 파일을 읽으려면:  pip install pyhwp

@@ -1,0 +1,31 @@
+# 업무추진비 게시판 목록 — python run.py collect 가 읽습니다.
+#
+# list_url 채우는 법
+#   1) 브라우저로 기관 홈페이지 → 정보공개 → 업무추진비 게시판을 엽니다.
+#   2) 목록 2쪽을 눌러 주소창의 주소를 복사합니다.
+#   3) 주소에서 쪽 번호(pageIndex=2, page=2, cpage=2 등)의 숫자를 {page}로 바꿔 붙여 넣습니다.
+#
+# 게시글 링크가 주소가 아니라 javascript:fn_view('1234') 같은 꼴이면
+#   post_id_pattern = "fn_view\\('(\\d+)'"            # 괄호 안 번호를 꺼내는 정규식
+#   post_url = "https://.../view.do?nttId={id}"        # 게시글 하나를 열었을 때의 주소에서 번호를 {id}로
+#
+# 수집이 안 되는 게시판은 첨부파일을 직접 받아 raw/<기관 이름>/ 폴더에 넣어도 됩니다.
+# 파일 이름에 '2025년 3월 부시장'처럼 연월과 부서가 들어 있으면 더 정확합니다.
+
+[[source]]
+name = "창원시청"
+list_url = ""
+pages = 30
+title_pattern = "업무추진비"
+
+[[source]]
+name = "창원시의회"
+list_url = ""
+pages = 20
+title_pattern = "업무추진비"
+
+[[source]]
+name = "경상남도청"
+list_url = ""
+pages = 30
+title_pattern = "업무추진비"

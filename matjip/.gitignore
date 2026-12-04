@@ -1,0 +1,7 @@
+raw/*
+!raw/.gitkeep
+cache/
+output/
+demo/
+__pycache__/
+.pytest_cache/
