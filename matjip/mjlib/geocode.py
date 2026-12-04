@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 KAKAO_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
+REGION_URL = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
 # 창원시(의창·성산·마산합포·마산회원·진해) 전체를 덮는 사각형: 서경도,남위도,동경도,북위도
 CHANGWON_RECT = "128.40,35.02,128.86,35.40"
 FOOD_GROUPS = {"FD6", "CE7"}  # 음식점, 카페
@@ -43,6 +44,34 @@ class Geocoder:
         if self.calls % 20 == 0:
             self.save()
         return hit
+
+    def region(self, lat: float, lng: float, attempt: int = 0) -> dict | None:
+        """좌표 → {'gu': '성산구', 'dong': '상남동'} (행정동). 캐시함."""
+        key = f"@region|{lat:.6f},{lng:.6f}"
+        if key in self.cache:
+            return self.cache[key]
+        if not self.api_key:
+            return None
+        import requests
+
+        self.calls += 1
+        r = requests.get(REGION_URL, params={"x": lng, "y": lat},
+                         headers={"Authorization": f"KakaoAK {self.api_key}"}, timeout=15)
+        if r.status_code == 429 and attempt < 5:
+            time.sleep(2 * (attempt + 1))
+            return self.region(lat, lng, attempt + 1)
+        r.raise_for_status()
+        time.sleep(0.03)
+        docs = r.json().get("documents", [])
+        d = next((x for x in docs if x.get("region_type") == "H"), docs[0] if docs else None)
+        out = None
+        if d:
+            gu = (d.get("region_2depth_name") or "").split()[-1:]  # "창원시 성산구" → "성산구"
+            out = {"gu": gu[0] if gu else "", "dong": d.get("region_3depth_name", "")}
+        self.cache[key] = out
+        if self.calls % 50 == 0:
+            self.save()
+        return out
 
     def _search(self, query: str, name: str, attempt: int = 0) -> dict | None:
         import requests

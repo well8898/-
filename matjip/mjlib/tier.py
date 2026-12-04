@@ -74,6 +74,8 @@ def build_places(rows: list[dict], today: date | None = None) -> list[dict]:
             "lat": geo["lat"] if geo else None,
             "lng": geo["lng"] if geo else None,
             "addr": geo["addr"] if geo else "",
+            "gu": (geo or {}).get("gu", ""),
+            "dong": (geo or {}).get("dong", ""),
             "url": geo.get("url", "") if geo else "",
             "phone": geo.get("phone", "") if geo else "",
             "visits": len(rs),

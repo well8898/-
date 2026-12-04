@@ -126,6 +126,10 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
                        "카카오이름": (g or {}).get("kakao_name", ""), "주소": (g or {}).get("addr", "")})
         if reason:
             continue
+        if g and g.get("lat") is not None and "dong" not in g:
+            reg = geo.region(g["lat"], g["lng"])
+            if reg:
+                g.update(reg)  # 캐시 항목에도 구·동이 저장됨
         org = org_from_file(r.file)
         role = r.dept if r.dept and r.dept != "미상" and r.dept not in org else ""
         rows.append({
