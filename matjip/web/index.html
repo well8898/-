@@ -253,7 +253,6 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="sheetbody" id="sheetbody">
     <div class="card hero">
       <span class="period" id="period">불러오는 중…</span>
-      <h1 id="lead">&nbsp;</h1>
       <div class="demo" id="demo" hidden></div>
       <div class="kpis" id="kpis"></div>
     </div>
@@ -585,12 +584,6 @@ function setup(){
   const top = [...DATA.places].sort((a,b) => b.visits - a.visits || b.who_count - a.who_count)[0];
   const months = DATA.period.length ? (() => { const [a,b] = DATA.period.map(x => x.split('-').map(Number)); return (b[0]-a[0])*12 + b[1]-a[1] + 1; })() : null;
   $('period').textContent = `${period} · ${DATA.sources.join('·')} 업무추진비`;
-  if (top) {
-    const last = top.name.charCodeAt(top.name.length - 1);
-    const josa = (last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 === 0) ? '예요' : '이에요';
-    $('lead').innerHTML = `공무원들이 가장 많이 찾은 곳은<br><em>${esc(top.name)}</em>${josa}`;
-    $('lead').title = `${top.visits}회 방문, 부서 ${top.who_count}곳`;
-  }
   $('kpis').innerHTML = `<div class="kpi"><b>${c.places.toLocaleString()}곳</b><span>가게</span></div>
     <div class="kpi"><b>${c.food_records.toLocaleString()}건</b><span>식사 결제</span></div>
     <div class="kpi"><b>${man(DATA.places.reduce((a,p) => a + (p.amount_total||0), 0))}</b><span>총 결제액</span></div>`
@@ -650,7 +643,7 @@ function setup(){
 }
 
 initMap();
-load().then(d => { DATA = d; setup(); }).catch(e => { $('lead').textContent = '데이터를 불러오지 못했습니다: ' + e; });
+load().then(d => { DATA = d; setup(); }).catch(e => { $('period').textContent = '데이터를 불러오지 못했습니다: ' + e; });
 })();
 </script>
 </body>
