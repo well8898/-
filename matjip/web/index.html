@@ -491,7 +491,8 @@ function setup(){
   });
   render();
   map.invalidateSize();
-  if (pts.length) map.fitBounds(pts, { padding: [20,20], maxZoom: 14 });
+  // 처음 화면: 창원시청 주변을 가까이 (휴대폰 16, PC 15.5)
+  map.setView([35.2287, 128.6805], matchMedia('(max-width:820px)').matches ? 16 : 15.5);
 }
 
 initMap();
