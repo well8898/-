@@ -138,7 +138,7 @@ def collect():
     from mjlib.collect import Collector
 
     cfg = tomllib.loads((HERE / "sources.toml").read_text(encoding="utf-8"))
-    Collector(RAW).run(cfg.get("source", []))
+    Collector(RAW, delay=0.4).run(cfg.get("source", []))
 
 
 def demo():

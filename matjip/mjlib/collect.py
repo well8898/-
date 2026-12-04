@@ -24,7 +24,7 @@ def safe(s: str, n: int = 80) -> str:
 
 
 class Collector:
-    def __init__(self, raw_dir: Path, delay: float = 0.7, log=print):
+    def __init__(self, raw_dir: Path, delay: float = 0.7, log=print, verbose: bool = False):
         import requests
 
         self.s = requests.Session()
@@ -32,6 +32,7 @@ class Collector:
         self.raw_dir = raw_dir
         self.delay = delay
         self.log = log
+        self.verbose = verbose
 
     def get(self, url, **kw):
         time.sleep(self.delay)
@@ -50,7 +51,9 @@ class Collector:
     def posts(self, src: dict) -> list[tuple[str, str]]:
         title_re = re.compile(src.get("title_pattern", "업무추진비"))
         id_re = re.compile(src["post_id_pattern"]) if src.get("post_id_pattern") else None
+        min_year = int(src.get("min_year", 0))
         found: dict[str, str] = {}
+        old_pages = 0
         for page in range(1, int(src.get("pages", 3)) + 1):
             url = src["list_url"].format(page=page)
             soup, _ = self.soup(url)
@@ -70,14 +73,23 @@ class Collector:
                     post = urljoin(url, href)
                 else:
                     continue
+                if min_year:
+                    ys = [int(y) for y in re.findall(r"(20\d{2})", title)]
+                    if ys and max(ys) < min_year:
+                        continue
                 found.setdefault(post, title)
-            self.log(f"  목록 {page}쪽: 게시글 {len(found) - n_before}개")
+            if page % 10 == 0 or page == 1:
+                self.log(f"  목록 {page}쪽까지: 게시글 {len(found)}개")
             if len(found) == n_before and page > 1:
-                break
+                old_pages += 1
+                if old_pages >= 3:  # 연속 3쪽 동안 새 글이 없으면 끝
+                    break
+            else:
+                old_pages = 0
         return list(found.items())
 
     # ---- 2. 게시글에서 첨부파일·본문 표 받기
-    def fetch_post(self, src_name: str, url: str, title: str, done: set) -> int:
+    def fetch_post(self, src_name: str, url: str, title: str, done: set, attach_re=None) -> int:
         from .tables import html_tables
 
         out_dir = self.raw_dir / src_name
@@ -93,7 +105,10 @@ class Collector:
         for a in soup.find_all("a"):
             href = a.get("href") or ""
             text = a.get_text(" ").strip()
-            if not (ATTACH_EXT.search(text) or ATTACH_EXT.search(href) or ATTACH_HREF.search(href)):
+            if attach_re is not None:
+                if not attach_re.search(href):
+                    continue
+            elif not (ATTACH_EXT.search(text) or ATTACH_EXT.search(href) or ATTACH_HREF.search(href)):
                 continue
             if href.startswith(("#", "javascript", "mailto")) or not href:
                 continue
@@ -112,7 +127,8 @@ class Collector:
             p.write_bytes(r.content)
             done.add(furl)
             n += 1
-            self.log(f"    + {p.name}")
+            if self.verbose:
+                self.log(f"    + {p.name}")
         return n
 
     def run(self, sources: list[dict]):
@@ -125,12 +141,15 @@ class Collector:
                 self.log(f"[{src['name']}] list_url이 비어 있어 건너뜀")
                 continue
             self.log(f"[{src['name']}] 목록 읽는 중…")
-            for url, title in self.posts(src):
-                if url in seen_posts:
-                    continue
-                self.log(f"  · {title}")
+            attach_re = re.compile(src["attach_pattern"]) if src.get("attach_pattern") else None
+            posts = self.posts(src)
+            todo = [(u, t) for u, t in posts if u not in seen_posts]
+            self.log(f"  게시글 {len(posts)}개 중 새로 받을 것 {len(todo)}개")
+            for k, (url, title) in enumerate(todo, 1):
+                if k % 50 == 0:
+                    self.log(f"  … {k}/{len(todo)}")
                 try:
-                    total += self.fetch_post(src["name"], url, title, done)
+                    total += self.fetch_post(src["name"], url, title, done, attach_re)
                     seen_posts.add(url)
                 except Exception as e:  # noqa: BLE001
                     self.log(f"    ! 게시글 실패: {e}")
