@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>업무추진비 맛집찾기</title>
-<meta name="description" content="창원·진주·김해 시청 업무추진비 집행내역으로 본 자주 가는 식당 지도 (방문 빈도 1~5티어)">
+<meta name="description" content="창원·진주·김해 시청 업무추진비 집행내역으로 본 자주 가는 식당 지도 (방문 빈도 S~D 등급)">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
@@ -285,7 +285,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="brand"><span class="logo" aria-hidden="true">맛</span><span id="brandtxt">업무추진비 맛집찾기</span></div>
     <nav class="cities" id="cities" aria-label="도시 선택"></nav>
   </div>
-  <div class="navlinks"><button class="navbtn" id="howto2" type="button">티어 기준</button></div>
+  <div class="navlinks"><button class="navbtn" id="howto2" type="button">등급 기준</button></div>
 </nav>
 <div class="app" id="app">
   <section class="side" id="sheet">
@@ -307,7 +307,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
         <div class="row two">
           <button type="button" class="selbtn" id="dongbtn" aria-haspopup="dialog">전체 동네</button>
           <select id="sort" aria-label="정렬">
-            <option value="tier">단골 순</option>
+            <option value="tier">등급 순</option>
             <option value="visits">방문 많은 순</option>
             <option value="amount">사용금액 많은 순</option>
             <option value="recent">최근 방문순</option>
@@ -319,7 +319,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       </div>
       <div class="dongbar" id="dongbar"></div>
       <div class="list" id="list"></div>
-      <footer><button class="howto" id="howto" type="button">티어는 어떻게 매기나요?</button><div id="foot"></div></footer>
+      <footer><button class="howto" id="howto" type="button">등급은 어떻게 매기나요?</button><div id="foot"></div></footer>
     </div>
     </div>
   </section>
@@ -341,14 +341,14 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 <div class="modal" id="modal" role="dialog" aria-modal="true">
   <div>
-    <h2>티어 기준</h2>
+    <h2>등급 기준</h2>
     <p>공공기관이 공개한 <b>업무추진비 집행내역</b>에서 식당·카페 결제만 골라 가게별로 셉니다.</p>
     <ul>
       <li><b>방문 1건</b>마다 점수를 주되, 오래된 방문일수록 덜 칩니다 (1년 전 방문은 0.5건).</li>
       <li><b>여러 부서·기관</b>이 찾은 곳은 +15%씩 (최대 +60%) 더합니다. 한 부서만 반복해서 간 곳보다 두루 찾는 곳을 높게 봅니다.</li>
-      <li>점수 순위 상위 5% = <b>1티어 <span class="tnm" data-t="1"></span></b>, ~15% = 2티어 <span class="tnm" data-t="2"></span>, ~35% = 3티어 <span class="tnm" data-t="3"></span>, ~65% = 4티어 <span class="tnm" data-t="4"></span>, 나머지 = 5티어 <span class="tnm" data-t="5"></span>.</li>
-      <li>지도 핀의 숫자는 <b>6개월 동안 방문한 횟수</b>입니다. 1·2티어만 숫자 말풍선으로, 나머지는 점으로 보여 줍니다.</li>
-      <li>방문이 1건뿐이면 4티어가 최고, 2건 이하는 1티어가 될 수 없습니다.</li>
+      <li>점수 순위 상위 5% = <b>S등급</b>, ~15% = <b>A등급</b>, ~35% = B등급, ~65% = C등급, 나머지 = D등급.</li>
+      <li>지도 핀의 숫자는 <b>6개월 동안 방문한 횟수</b>입니다. S·A등급만 숫자 말풍선으로, 나머지는 점으로 보여 줍니다.</li>
+      <li>방문이 1건뿐이면 C등급이 최고, 2건 이하는 S등급이 될 수 없습니다.</li>
     </ul>
     <p class="sm">자주 간다는 것이 맛있다는 뜻은 아닙니다. 청사와 가깝거나, 단체석이 있거나, 예산 기준(1인당 금액)에 맞는 곳이 많이 잡힙니다.</p>
     <p style="text-align:right;margin:0"><button class="btn" id="modalclose" style="flex:none;padding:7px 16px">닫기</button></p>
@@ -359,7 +359,8 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <script>
 (function(){
 // 등급 이름 (1~5티어)
-const TN = ['', '찐단골', '단골', '자주', '가끔', '한 번'];
+const TN = ['', 'S', 'A', 'B', 'C', 'D'];
+const TG = t => TN[t] + '등급';
 const TC = t => getComputedStyle(document.documentElement).getPropertyValue('--t'+t).trim();
 const won = n => n==null ? '-' : n.toLocaleString('ko-KR') + '원';
 const man = n => !n ? '-' : n >= 1e8 ? (n/1e8).toFixed(1).replace(/\.0$/,'') + '억 원' : n >= 1e4 ? Math.round(n/1e4).toLocaleString('ko-KR') + '만 원' : n.toLocaleString('ko-KR') + '원';
@@ -437,7 +438,7 @@ function initMap(){
   new Locate().addTo(map);
   const Legend = L.Control.extend({ options: { position: 'topright' }, onAdd(){
     const d = L.DomUtil.create('div', 'legend');
-    d.innerHTML = `<b>숫자 = 6개월 방문 횟수</b><span class="keys"><i style="background:var(--t1)"></i>${TN[1]} <i style="background:var(--panel);box-shadow:inset 0 0 0 2px var(--t1)"></i>${TN[2]} <span class="o"><i class="o" style="background:var(--t4)"></i>그 외</span></span>`;
+    d.innerHTML = `<b>숫자 = 6개월 방문 횟수</b><span class="keys"><i style="background:var(--t1)"></i>${TG(1)} <i style="background:var(--panel);box-shadow:inset 0 0 0 2px var(--t1)"></i>${TG(2)} <span class="o"><i class="o" style="background:var(--t4)"></i>그 외</span></span>`;
     return d; } });
   new Legend().addTo(map);
   pinLayer = L.layerGroup().addTo(map);
@@ -506,7 +507,7 @@ function showCards(id){
   near = near.sort((a, b) => a[0].tier - b[0].tier || b[0].visits - a[0].visits || a[1] - b[1]).slice(0, 9);
   cardIds = [id, ...near.map(x => x[0].id)];
   const card = (q, m) => `<button type="button" class="card2" data-id="${esc(q.id)}">
-      <span class="top"><span class="tn t${q.tier}">${TN[q.tier]}</span>${esc(q.category)}${m != null ? ' · 여기서 ' + fmtDist(m) : q.dong ? ' · ' + esc(q.dong) : ''}</span>
+      <span class="top"><span class="tn t${q.tier}">${TG(q.tier)}</span>${esc(q.category)}${m != null ? ' · 여기서 ' + fmtDist(m) : q.dong ? ' · ' + esc(q.dong) : ''}</span>
       <b class="nm2">${esc(q.name)}</b>
       <span class="st"><span><b>${q.visits}회</b> 방문</span><span><b>${q.who_count}곳</b> 부서</span><span>1인당 <b>${q.per_head ? won(q.per_head) : '-'}</b></span></span>
     </button>`;
@@ -561,7 +562,7 @@ function render(){
   ps = ps.slice(0, limit);
   $('list').innerHTML = !total ? '<div class="empty">조건에 맞는 가게가 없습니다.</div>' : ps.map(p => `
     <div class="item${selected===p.id?' sel':''}" data-id="${esc(p.id)}" role="button" tabindex="0">
-      <div class="badge" style="background:${TC(p.tier)}1f;color:${p.tier<=2?TC(1):'var(--sub2)'}">${TN[p.tier]}</div>
+      <div class="badge" style="background:${TC(p.tier)}1f;color:${p.tier<=2?TC(1):'var(--sub2)'}"><b style="font-size:19px">${TN[p.tier]}</b></div>
       <div><div class="nm">${esc(p.name)}</div>
         <div class="sm">${me && p.lat != null ? `<span class="dist">${fmtDist(dist(p))}</span> · ` : ''}${esc(p.category)}${p.dong ? ' · ' + esc(p.dong) : ''} · 부서 ${p.who_count}곳${p.lat == null ? ' · 위치 미확인' : ''}</div></div>
       <div class="num"><b>${p.visits}</b><span class="sm">회</span><div class="sm">총 ${man(p.amount_total)}</div></div>
@@ -601,7 +602,7 @@ function open(id, pan){
   const route = p.lat ? `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.lat},${p.lng}` : null;
   $('detail').innerHTML = `
     <div class="dh">
-      <span class="eyebrow" style="color:${p.tier<=2?TC(1):'var(--sub)'}">${TN[p.tier]} (${p.tier}티어) · ${esc(p.category)}</span>
+      <span class="eyebrow" style="color:${p.tier<=2?TC(1):'var(--sub)'}">${TG(p.tier)} · ${esc(p.category)}</span>
       <h2>${esc(p.name)}${p.branch ? ` <span class="sm">${esc(p.branch)}</span>`:''}</h2>
       <div class="sm">부서 ${p.who_count}곳이 ${p.visits}번 찾았어요 · ${esc(p.addr || '위치 미확인')}${p.phone ? ' · ' + esc(p.phone) : ''}</div>
       <button class="close" id="dclose" aria-label="닫기">×</button>
@@ -738,7 +739,7 @@ function setup(){
   if (DATA.label) { $('demo').hidden = false; $('demo').textContent = '⚠ ' + DATA.label; }
   $('foot').innerHTML = `출처: 각 기관 업무추진비 공개자료 · 위치: 카카오 로컬 · 갱신 ${esc(DATA.generated)}<br>방문 빈도는 맛 평가가 아닙니다.`;
 
-  $('chips').innerHTML = [1,2,3,4,5].map(t => `<button class="chip" data-t="${t}" aria-pressed="${state.tiers.has(t)}"><span class="dot" style="background:${TC(t)}"></span>${TN[t]} <span class="sm">${c['tier'+t]}</span></button>`).join('');
+  $('chips').innerHTML = [1,2,3,4,5].map(t => `<button class="chip" data-t="${t}" aria-pressed="${state.tiers.has(t)}"><span class="dot" style="background:${TC(t)}"></span>${TG(t)} <span class="sm">${c['tier'+t]}</span></button>`).join('');
   $('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
     const t = +b.dataset.t; state.tiers.has(t) ? state.tiers.delete(t) : state.tiers.add(t);
     if (!state.tiers.size) state.tiers = new Set([1,2,3,4,5]);
@@ -777,7 +778,6 @@ function setup(){
     m.on('click', e => { L.DomEvent.stopPropagation(e); selected ? open(p.id, false) : showCards(p.id); });
     markers[p.id] = m; pts.push([p.lat, p.lng]);
   });
-  document.querySelectorAll('.tnm').forEach(e => e.textContent = '(' + TN[+e.dataset.t] + ')');
   initCards();
   render();
   initSheet();
