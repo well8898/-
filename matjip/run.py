@@ -165,7 +165,7 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
         g = None
         if not reason:
             g = geo.lookup(name, branch)
-            if g and g.get("group") and g["group"] not in FOOD_GROUPS:
+            if g and g.get("kakao_category") and g.get("group") not in FOOD_GROUPS:
                 reason = f"카카오 분류: {g.get('kakao_category', '')}"
         review.append({**r.as_dict(), "가게": name, "지점": branch, "제외사유": reason,
                        "카카오이름": (g or {}).get("kakao_name", ""), "주소": (g or {}).get("addr", "")})
