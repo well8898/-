@@ -167,6 +167,8 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
             g = geo.lookup(name, branch)
             if g and g.get("kakao_category") and g.get("group") not in FOOD_GROUPS:
                 reason = f"카카오 분류: {g.get('kakao_category', '')}"
+            elif not g or g.get("lat") is None:
+                reason = "위치 못 찾음"
         review.append({**r.as_dict(), "가게": name, "지점": branch, "제외사유": reason,
                        "카카오이름": (g or {}).get("kakao_name", ""), "주소": (g or {}).get("addr", "")})
         if reason:
