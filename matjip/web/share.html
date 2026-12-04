@@ -180,7 +180,7 @@ function drawMap(){
   svg.innerHTML = labels + dots + top;
 }
 
-function open(id){
+function open(id, jump){
   const p = D.places.find(x => x.id === id); if (!p) return;
   sel = id;
   document.querySelectorAll('.row').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
@@ -204,7 +204,7 @@ function open(id){
     <div class="scroll"><table><thead><tr><th class="r">날짜</th><th>부서</th><th>목적</th><th class="r">인원</th><th class="r">금액</th></tr></thead><tbody>
     ${p.history.map(h => `<tr><td class="r">${esc(dot(h.date).slice(5))}</td><td>${esc(h.dept)}</td><td>${esc(h.purpose)}</td><td class="r">${h.people ?? ''}</td><td class="r">${h.amount ? h.amount.toLocaleString('ko-KR') : ''}</td></tr>`).join('')}
     </tbody></table></div>`;
-  if (matchMedia('(max-width:860px)').matches) $('detail').scrollIntoView({behavior:'smooth', block:'start'});
+  if (jump && matchMedia('(max-width:860px)').matches) $('detail').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 function setup(){
@@ -226,9 +226,9 @@ function setup(){
   $('cat').onchange = e => { st.cat = e.target.value; shown = PAGE; renderList(); };
   $('sort').onchange = e => { st.sort = e.target.value; renderList(); };
   $('more').onclick = () => { shown += PAGE; renderList(); };
-  $('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
-  $('list').onkeydown = e => { if (e.key === 'Enter') { const r = e.target.closest('.row'); if (r) open(r.dataset.id); } };
-  $('map').onclick = e => { const c = e.target.closest('circle'); if (c) open(c.dataset.id); };
+  $('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id, true); };
+  $('list').onkeydown = e => { if (e.key === 'Enter') { const r = e.target.closest('.row'); if (r) open(r.dataset.id, true); } };
+  $('map').onclick = e => { const c = e.target.closest('circle'); if (c) open(c.dataset.id, true); };
   new ResizeObserver(drawMap).observe($('fig'));
   renderList();
   if (top) open(top.id);
