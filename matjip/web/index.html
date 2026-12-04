@@ -6,6 +6,7 @@
 <title>창원 공무원 맛집지도</title>
 <meta name="description" content="창원시청·경남도청 등 공공기관 업무추진비 집행내역으로 본 자주 가는 식당 지도 (방문 빈도 1~5티어)">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
@@ -82,6 +83,10 @@ footer{font-size:12px;color:var(--sub);padding:8px 12px 4px}
 .pin.t1{width:32px;height:32px;font-size:15px}
 .pin.t2{width:28px;height:28px;font-size:13px}
 .pin.t4,.pin.t5{width:13px;height:13px;font-size:0;border-width:2px}
+/* 묶음(클러스터) */
+.cl{border-radius:50%;background:var(--panel);color:var(--ink);font-weight:700;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18);border:3px solid var(--c);font-variant-numeric:tabular-nums}
+.cl span{font-size:13px}
+.cl.big span{font-size:14px}
 /* 상세 카드 (지도 위에 뜸) */
 .detail{position:absolute;z-index:1000;left:20px;right:20px;bottom:20px;display:none;flex-direction:column;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);max-height:58%;min-height:0;overflow:hidden}
 .detail.open{display:flex}
@@ -259,6 +264,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="data/places.js"></script>
 <script>
 (function(){
@@ -268,7 +274,7 @@ const man = n => !n ? '-' : n >= 1e8 ? (n/1e8).toFixed(1).replace(/\.0$/,'') + '
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 
-let me = null, meLayer = null;
+let me = null, meLayer = null, cluster;
 let DATA, markers = {}, map, selected = null, limit = 200, lastShown = new Set();
 const state = { tiers: new Set([1,2,3,4,5]), q:'', cat:'', sort:'tier' };
 try { const s = JSON.parse(localStorage.getItem('matjip-filter')||'null'); if (s) { state.tiers = new Set(s.tiers); state.sort = (s.sort && s.sort !== 'near') ? s.sort : 'tier'; } } catch(e) {}
@@ -321,6 +327,20 @@ function initMap(){
     b.innerHTML = '<span class="ic"></span>내 위치'; b.setAttribute('aria-label', '내 위치 보기');
     L.DomEvent.disableClickPropagation(b); b.onclick = () => locate(b); return b; } });
   new Locate().addTo(map);
+  // 가까운 핀은 묶어서 숫자로 보여줌. 테두리 색 = 묶음 안의 가장 높은 티어
+  cluster = L.markerClusterGroup({
+    maxClusterRadius: z => z >= 15 ? 30 : 55,
+    disableClusteringAtZoom: 17,
+    showCoverageOnHover: false,
+    spiderfyOnMaxZoom: true,
+    iconCreateFunction: c => {
+      const ms = c.getAllChildMarkers(), n = ms.length;
+      const best = Math.min(...ms.map(m => m.options.tier || 5));
+      const size = n < 10 ? 36 : n < 50 ? 44 : n < 200 ? 52 : 60;
+      return L.divIcon({ className: '', iconSize: [size, size],
+        html: `<div class="cl${n >= 50 ? ' big' : ''}" style="width:${size}px;height:${size}px;--c:${TC(best)}"><span>${n}</span></div>` });
+    }
+  }).addTo(map);
 }
 
 function pinIcon(p){
@@ -360,10 +380,11 @@ function render(){
 
 function showPins(){
   const shown = selected && markers[selected] ? new Set([selected]) : lastShown;
-  for (const p of DATA.places){
-    const m = markers[p.id]; if (!m) continue;
-    if (shown.has(p.id)) { if (!map.hasLayer(m)) m.addTo(map); } else if (map.hasLayer(m)) m.remove();
-  }
+  const key = [...shown].join(',');
+  if (key === showPins.key) return;
+  showPins.key = key;
+  cluster.clearLayers();
+  cluster.addLayers(DATA.places.filter(p => markers[p.id] && shown.has(p.id)).map(p => markers[p.id]));
 }
 
 function shortAddr(a){ return (a||'').replace(/^경(상)?남(도)?\s*/, '').replace(/^창원시\s*/, ''); }
@@ -464,7 +485,7 @@ function setup(){
   // 낮은 티어부터 그려서 1티어가 위에 오도록
   [...DATA.places].sort((a,b)=>b.tier-a.tier).forEach(p => {
     if (p.lat == null) return;
-    const m = L.marker([p.lat, p.lng], { icon: pinIcon(p), title: p.name, zIndexOffset: (6-p.tier)*100 });
+    const m = L.marker([p.lat, p.lng], { icon: pinIcon(p), title: p.name, zIndexOffset: (6-p.tier)*100, tier: p.tier });
     m.on('click', () => open(p.id, false));
     markers[p.id] = m; pts.push([p.lat, p.lng]);
   });
