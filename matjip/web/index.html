@@ -258,6 +258,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
           <select id="sort" aria-label="정렬">
             <option value="tier">티어순</option>
             <option value="visits">방문 많은 순</option>
+            <option value="amount">사용금액 많은 순</option>
             <option value="recent">최근 방문순</option>
             <option value="who">찾은 부서 많은 순</option>
             <option value="cheap">1인당 저렴한 순</option>
@@ -394,6 +395,7 @@ function render(){
   const by = {
     tier: (a,b) => a.tier-b.tier || b.score-a.score,
     visits: (a,b) => b.visits-a.visits,
+    amount: (a,b) => (b.amount_total||0)-(a.amount_total||0) || b.visits-a.visits,
     recent: (a,b) => (b.last||'').localeCompare(a.last||''),
     who: (a,b) => b.who_count-a.who_count || b.visits-a.visits,
     cheap: (a,b) => (a.per_head??1e9)-(b.per_head??1e9),
