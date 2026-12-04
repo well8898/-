@@ -79,8 +79,23 @@ def read_since() -> str:
     return tomllib.loads(p.read_text(encoding="utf-8")).get("since", "") if p.exists() else ""
 
 
+def fix_future_years(records, today: str) -> int:
+    """OCR이 연도를 잘못 읽어 미래 날짜가 된 건은 파일 제목의 연도로 바꾼다."""
+    n = 0
+    for r in records:
+        if r.date and r.date > today:
+            m = re.search(r"(20\d{2})\s*[년.]", r.file or "")
+            if m and f"{m.group(1)}{r.date[4:]}" <= today:
+                r.date = m.group(1) + r.date[4:]
+                n += 1
+    if n:
+        print(f"미래 날짜 {n}건 → 파일 제목 연도로 고침")
+    return n
+
+
 def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str = "", use_since: bool = True) -> dict:
     records, problems = parse_raw(raw_dir)
+    fix_future_years(records, (today or date.today()).isoformat())
     since = read_since() if use_since else ""
     if since:
         n = len(records)
