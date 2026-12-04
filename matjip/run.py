@@ -75,7 +75,10 @@ def org_from_title(title: str) -> str:
     t = re.sub(r"20\d{2}\s*년\s*(\d{1,2}\s*(~\s*\d{1,2}\s*)?월|\d\s*분기)?", " ", title)
     t = re.split(r"업무\s*(\(|추진|집행)", t)[0]
     t = re.sub(r"[(\[]\s*20\d{2}[^)\]]*[)\]]", " ", t)
-    t = re.sub(r"\s+", " ", t).strip(" -_·")
+    t = re.sub(r"\d*\s*년|\d{1,2}\s*([-~]\s*\d{1,2}\s*)?월|\d\s*분기", " ", t)
+    t = re.sub(r"\s+", " ", t).strip(" -_·.,")
+    if t.endswith("센터소장"):
+        return t[:-2]
     for tail in ROLE_TAIL:
         if t.endswith(tail) and len(t) > len(tail):
             t = t[: -len(tail)] + tail[:-1] if tail != "센터장" else t[:-1]
@@ -215,7 +218,7 @@ def build(raw_dir: Path, cache: Path, *, today: date | None = None, label: str =
     print(f"식당 집행 {c['food_records']}건 → 가게 {c['places']}곳 (지도 표시 {c['mapped']}곳)")
     print("티어별: " + ", ".join(f"{t}티어 {c[f'tier{t}']}곳" for t in range(1, 6)))
     if problems:
-        print(f"읽지 못한 파일 {len(problems)}개 → output/문제파일.txt")
+        print(f"읽지 못한 파일 {len(problems)}개 → output/문제파일{sfx}.txt")
     print("검토용 표 → output/집행내역_검토용.csv,  지도 → web/index.html")
     return data
 
