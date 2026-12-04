@@ -6,14 +6,13 @@
 <title>업무추진비 맛집찾기</title>
 <meta name="description" content="창원·진주·김해 시청 업무추진비 집행내역으로 본 자주 가는 식당 지도 (방문 빈도 1~5티어)">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 :root{
   --bg:#f2f4f6; --panel:#ffffff; --ink:#191f28; --sub:#6b7684; --sub2:#4e5968; --line:#e5e8eb; --soft:#f2f4f6; --soft2:#f9fafb; --hover:#f2f8ff;
   --blue:#3182f6; --blue-d:#1b64da; --blue-l:#e8f3ff; --link:#3182f6;
-  --t1:#f04452; --t2:#ff8a00; --t3:#3182f6; --t4:#8b95a1; --t5:#b0b8c1;
+  --t1:#1b64da; --t2:#4d8ef7; --t3:#9cc0f9; --t4:#a2abb5; --t5:#c9cfd6;
   --shadow:0 8px 24px rgba(0,0,0,.08);
 }
 *{box-sizing:border-box}
@@ -110,11 +109,39 @@ footer{font-size:12px;color:var(--sub);padding:8px 12px 4px}
 .dist{color:var(--blue);font-weight:600}
 .right{position:relative;min-height:0;min-width:0;border-radius:20px;overflow:hidden;background:#e9eef3}
 #map{position:absolute;inset:0;background:#e9eef3;font-family:inherit}
-.pin{width:24px;height:24px;border-radius:50%;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.pin.t1{width:32px;height:32px;font-size:15px}
-.pin.t2{width:28px;height:28px;font-size:13px}
-.pin.t4,.pin.t5{width:13px;height:13px;font-size:0;border-width:2px}
-/* 묶음(클러스터) */
+/* 핀: 1·2티어 = 방문 횟수 말풍선, 3~5티어 = 점, 고른 가게 = 검은 말풍선 */
+.bbw{width:0;height:0;position:relative}
+.bb{position:absolute;left:0;bottom:7px;transform:translateX(-50%);padding:3px 8px;border-radius:10px;font-size:13px;font-weight:800;line-height:1.35;white-space:nowrap;cursor:pointer;
+  background:var(--t1);color:#fff;border:2px solid var(--t1);box-shadow:0 2px 6px rgba(0,0,0,.22);font-variant-numeric:tabular-nums;--bc:var(--t1)}
+.bb::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--bc);margin-top:0}
+.bb.b2{background:var(--panel);color:var(--t1)}
+.bb.sel{background:var(--ink);border-color:var(--ink);color:var(--panel);font-size:15px;padding:6px 12px;--bc:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.dotp{position:absolute;width:11px;height:11px;left:-5.5px;top:-5.5px;border-radius:50%;background:var(--t3);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+.dotp.d4,.dotp.d5{width:9px;height:9px;left:-4.5px;top:-4.5px;background:var(--t4);border-width:1.5px}
+.legend{background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 11px;font-size:12px;line-height:1.7;box-shadow:0 2px 8px rgba(0,0,0,.12);clear:both}
+.legend b{font-size:12.5px;display:block}
+.legend .keys{white-space:nowrap}
+.legend i{margin-left:6px}.legend i:first-child{margin-left:0}
+.legend i.o{border-radius:50%;width:8px;height:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+/* 핀을 누르면 뜨는 가로 카드 */
+.cards{position:absolute;z-index:900;left:0;right:0;bottom:14px;display:none;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 16px 8px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.cards.on{display:flex}
+.card2{flex:0 0 min(300px,78%);scroll-snap-align:center;background:var(--panel);border-radius:18px;padding:14px 16px;box-shadow:0 4px 18px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:6px;cursor:pointer;border:2px solid transparent;text-align:left;font:inherit;color:var(--ink)}
+.card2.on{border-color:var(--ink)}
+.card2 .top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.tn{border:1.5px solid var(--t1);border-radius:7px;padding:1px 7px;font-size:12.5px;font-weight:800;color:var(--t1);white-space:nowrap}
+.tn.t1{background:var(--t1);color:#fff}
+.tn.t3,.tn.t4,.tn.t5{border-color:var(--line);color:var(--sub2)}
+.card2 b.nm2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card2 .st{display:flex;gap:12px;font-size:13px;color:var(--sub2);white-space:nowrap;overflow:hidden}
+.card2 .st b{color:var(--ink)}
+/* 묶음(클러스터): 여러 가게가 겹친 곳 */
+.clb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:var(--panel);color:var(--sub2);border:2px solid var(--t4);border-radius:999px;padding:3px 10px;font-size:12.5px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;display:flex;gap:5px;align-items:baseline;font-variant-numeric:tabular-nums}
+.clb b{font-size:13.5px;color:var(--ink)}
+.clb.hot{border-color:var(--t1)}
+.clb.hot span{color:var(--t1);font-weight:700}
 .cl{border-radius:50%;background:var(--panel);color:var(--ink);font-weight:700;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18);border:3px solid var(--c);font-variant-numeric:tabular-nums}
 .cl span{font-size:13px}
 .cl.big span{font-size:14px}
@@ -234,11 +261,10 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   h3{font-size:17px;margin:22px 0 10px}
   .tag{font-size:14px;padding:6px 11px}
   table{font-size:14px}
-  .pin{width:20px;height:20px;font-size:11px;border-width:2px}
-  .pin.t1{width:26px;height:26px;font-size:13px}
-  .pin.t2{width:22px;height:22px;font-size:11px}
-  .pin.t3{width:12px;height:12px;font-size:0;border-width:1.5px}
-  .pin.t4,.pin.t5{width:9px;height:9px;border-width:1px}
+  .cards{bottom:calc(14px + env(safe-area-inset-bottom))}
+  .legend{font-size:11px;padding:5px 9px;line-height:1.5;border-radius:10px}
+  .legend b{font-size:11.5px}
+  .legend span.o{display:none}
   .locate{padding:9px 13px;border-radius:12px}
   .modal{align-items:flex-end;padding:0}
   .modal>div{border-radius:24px 24px 0 0;max-width:none;width:100%;padding:28px 20px calc(20px + env(safe-area-inset-bottom))}
@@ -281,7 +307,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
         <div class="row two">
           <button type="button" class="selbtn" id="dongbtn" aria-haspopup="dialog">전체 동네</button>
           <select id="sort" aria-label="정렬">
-            <option value="tier">티어순</option>
+            <option value="tier">단골 순</option>
             <option value="visits">방문 많은 순</option>
             <option value="amount">사용금액 많은 순</option>
             <option value="recent">최근 방문순</option>
@@ -299,6 +325,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   </section>
   <section class="right">
     <div id="map"></div>
+    <div class="cards" id="cards" aria-label="근처 가게"></div>
     <section class="detail" id="detail" aria-live="polite"></section>
   </section>
 </div>
@@ -319,7 +346,8 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <ul>
       <li><b>방문 1건</b>마다 점수를 주되, 오래된 방문일수록 덜 칩니다 (1년 전 방문은 0.5건).</li>
       <li><b>여러 부서·기관</b>이 찾은 곳은 +15%씩 (최대 +60%) 더합니다. 한 부서만 반복해서 간 곳보다 두루 찾는 곳을 높게 봅니다.</li>
-      <li>점수 순위 상위 5% = <b>1티어</b>, ~15% = 2티어, ~35% = 3티어, ~65% = 4티어, 나머지 = 5티어.</li>
+      <li>점수 순위 상위 5% = <b>1티어 <span class="tnm" data-t="1"></span></b>, ~15% = 2티어 <span class="tnm" data-t="2"></span>, ~35% = 3티어 <span class="tnm" data-t="3"></span>, ~65% = 4티어 <span class="tnm" data-t="4"></span>, 나머지 = 5티어 <span class="tnm" data-t="5"></span>.</li>
+      <li>지도 핀의 숫자는 <b>6개월 동안 방문한 횟수</b>입니다. 1·2티어만 숫자 말풍선으로, 나머지는 점으로 보여 줍니다.</li>
       <li>방문이 1건뿐이면 4티어가 최고, 2건 이하는 1티어가 될 수 없습니다.</li>
     </ul>
     <p class="sm">자주 간다는 것이 맛있다는 뜻은 아닙니다. 청사와 가깝거나, 단체석이 있거나, 예산 기준(1인당 금액)에 맞는 곳이 많이 잡힙니다.</p>
@@ -328,16 +356,17 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script>
 (function(){
+// 등급 이름 (1~5티어)
+const TN = ['', '찐단골', '단골', '자주', '가끔', '한 번'];
 const TC = t => getComputedStyle(document.documentElement).getPropertyValue('--t'+t).trim();
 const won = n => n==null ? '-' : n.toLocaleString('ko-KR') + '원';
 const man = n => !n ? '-' : n >= 1e8 ? (n/1e8).toFixed(1).replace(/\.0$/,'') + '억 원' : n >= 1e4 ? Math.round(n/1e4).toLocaleString('ko-KR') + '만 원' : n.toLocaleString('ko-KR') + '원';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 
-let me = null, meLayer = null, cluster;
+let me = null, meLayer = null;
 let DATA, markers = {}, map, selected = null, limit = 200, lastShown = new Set();
 const state = { tiers: new Set([1,2,3,4,5]), q:'', cat:'', sort:'tier', dong:'' };
 try { const s = JSON.parse(localStorage.getItem('matjip-filter')||'null'); if (s) { state.tiers = new Set(s.tiers); state.sort = (s.sort && s.sort !== 'near') ? s.sort : 'tier'; } } catch(e) {}
@@ -406,25 +435,109 @@ function initMap(){
     b.innerHTML = '<span class="ic"></span>내 위치'; b.setAttribute('aria-label', '내 위치 보기');
     L.DomEvent.disableClickPropagation(b); b.onclick = () => locate(b); return b; } });
   new Locate().addTo(map);
-  // 가까운 핀은 묶어서 숫자로 보여줌. 테두리 색 = 묶음 안의 가장 높은 티어
-  cluster = L.markerClusterGroup({
-    maxClusterRadius: z => z >= 15 ? 30 : 55,
-    disableClusteringAtZoom: 17,
-    showCoverageOnHover: false,
-    spiderfyOnMaxZoom: true,
-    iconCreateFunction: c => {
-      const ms = c.getAllChildMarkers(), n = ms.length;
-      const best = Math.min(...ms.map(m => m.options.tier || 5));
-      const size = n < 10 ? 36 : n < 50 ? 44 : n < 200 ? 52 : 60;
-      return L.divIcon({ className: '', iconSize: [size, size],
-        html: `<div class="cl${n >= 50 ? ' big' : ''}" style="width:${size}px;height:${size}px;--c:${TC(best)}"><span>${n}</span></div>` });
-    }
-  }).addTo(map);
+  const Legend = L.Control.extend({ options: { position: 'topright' }, onAdd(){
+    const d = L.DomUtil.create('div', 'legend');
+    d.innerHTML = `<b>숫자 = 6개월 방문 횟수</b><span class="keys"><i style="background:var(--t1)"></i>${TN[1]} <i style="background:var(--panel);box-shadow:inset 0 0 0 2px var(--t1)"></i>${TN[2]} <span class="o"><i class="o" style="background:var(--t4)"></i>그 외</span></span>`;
+    return d; } });
+  new Legend().addTo(map);
+  pinLayer = L.layerGroup().addTo(map);
+  map.on('click', () => { if (cardMode) hideCards(true); });
+  // 지도를 움직이거나 확대하면 말풍선 겹침을 다시 계산
+  let raf = 0;
+  map.on('zoomend moveend', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(declutter); });
 }
 
-function pinIcon(p){
-  return L.divIcon({ className:'', iconSize:null,
-    html:`<div class="pin t${p.tier}" style="background:${TC(p.tier)}">${p.tier}</div>` });
+// mode: 'sel' 고른 가게, 'bub' 방문 횟수 말풍선, 'dot' 점
+function pinIcon(p, mode){
+  const html = mode === 'sel' ? `<div class="bb sel">${esc(p.name)} · ${p.visits}회</div>`
+    : mode === 'bub' ? `<div class="bb b${p.tier}">${p.visits}회</div>`
+    : `<div class="dotp d${p.tier}"></div>`;
+  return L.divIcon({ className: 'bbw', iconSize: [0, 0], iconAnchor: [0, 0], html });
+}
+const baseZ = p => (6 - p.tier) * 100 + Math.min(p.visits, 99);
+let BYID = null;
+const byId = id => (BYID ||= new Map(DATA.places.map(x => [x.id, x]))).get(id);
+// 고른 가게 핀을 검은 말풍선으로
+let hl = null;
+function highlight(id){ hl = id; declutter(); }
+function setMode(m, p, mode){
+  if (m._mode === mode) return;
+  m._mode = mode;
+  m.setIcon(pinIcon(p, mode));
+  m.setZIndexOffset(mode === 'sel' ? 10000 : mode === 'bub' ? 1000 + baseZ(p) : baseZ(p));
+}
+// 겹치는 말풍선은 방문 많은 가게만 남기고 나머지는 점으로 (지도 앱의 이름표 겹침 처리와 같은 방식)
+function declutter(){
+  if (!map || !DATA) return;
+  const b = map.getBounds().pad(0.1), boxes = [];
+  const fits = r => !boxes.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]));
+  const list = [...shownIds].map(byId).filter(p => p && markers[p.id])
+    .sort((a, c) => (a.id === hl ? -1 : c.id === hl ? 1 : 0) || a.tier - c.tier || c.visits - a.visits);
+  for (const p of list) {
+    const m = markers[p.id];
+    if (!b.contains([p.lat, p.lng])) { setMode(m, p, p.id === hl ? 'sel' : 'dot'); continue; }
+    const pt = map.latLngToContainerPoint([p.lat, p.lng]);
+    if (p.id === hl) {
+      const w = p.name.length * 15 + 70; boxes.push([pt.x - w / 2, pt.y - 44, pt.x + w / 2, pt.y]);
+      setMode(m, p, 'sel'); continue;
+    }
+    if (p.tier <= 2) {
+      const w = String(p.visits).length * 9 + 34, r = [pt.x - w / 2 - 2, pt.y - 34, pt.x + w / 2 + 2, pt.y];
+      if (fits(r)) { boxes.push(r); setMode(m, p, 'bub'); continue; }
+    }
+    setMode(m, p, 'dot');
+  }
+}
+// 지도 가운데를 카드·상세에 가리지 않는 윗부분으로 맞춤
+function panAbove(p, below){
+  const z = Math.max(map.getZoom(), 16);
+  const pt = map.project([p.lat, p.lng], z).add([0, Math.round(below / 2)]);
+  map.setView(map.unproject(pt, z), z, { animate: true });
+}
+
+// ── 핀을 누르면: 그 가게 + 근처 가게 카드를 아래에 가로로 ──
+let cardMode = false, cardIds = [], pinLayer, shownIds = new Set();
+function showCards(id){
+  const p = byId(id); if (!p || p.lat == null) return;
+  const d = q => Math.hypot((q.lat - p.lat) * 111000, (q.lng - p.lng) * 89000);
+  const pool = DATA.places.filter(q => q.lat != null && q.id !== id && lastShown.has(q.id)).map(q => [q, d(q)]);
+  let near = pool.filter(x => x[1] < 500);
+  if (near.length < 5) near = pool.filter(x => x[1] < 1500);
+  near = near.sort((a, b) => a[0].tier - b[0].tier || b[0].visits - a[0].visits || a[1] - b[1]).slice(0, 9);
+  cardIds = [id, ...near.map(x => x[0].id)];
+  const card = (q, m) => `<button type="button" class="card2" data-id="${esc(q.id)}">
+      <span class="top"><span class="tn t${q.tier}">${TN[q.tier]}</span>${esc(q.category)}${m != null ? ' · 여기서 ' + fmtDist(m) : q.dong ? ' · ' + esc(q.dong) : ''}</span>
+      <b class="nm2">${esc(q.name)}</b>
+      <span class="st"><span><b>${q.visits}회</b> 방문</span><span><b>${q.who_count}곳</b> 부서</span><span>1인당 <b>${q.per_head ? won(q.per_head) : '-'}</b></span></span>
+    </button>`;
+  $('cards').innerHTML = card(p, null) + near.map(([q, m]) => card(q, m)).join('');
+  $('cards').scrollLeft = 0;
+  if (!cardMode && isMobile()) { if (sheetState !== 'hide') prevSheet = sheetState; setSheet('hide'); }
+  cardMode = true;
+  $('cards').classList.add('on');
+  showPins();
+  focusCard(id, true);
+}
+function focusCard(id, pan){
+  highlight(id);
+  $('cards').querySelectorAll('.card2').forEach(c => c.classList.toggle('on', c.dataset.id === id));
+  if (pan) panAbove(byId(id), $('cards').offsetHeight + 20);
+}
+function hideCards(restore){
+  if (!cardMode) return;
+  cardMode = false; $('cards').classList.remove('on'); highlight(null);
+  if (restore && isMobile() && sheetState === 'hide') setSheet(prevSheet === 'hide' ? 'half' : prevSheet);
+  showPins();
+}
+function initCards(){
+  const box = $('cards'); let t;
+  box.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
+    const mid = box.getBoundingClientRect().left + box.clientWidth / 2;
+    let best = null, bd = 1e9;
+    box.querySelectorAll('.card2').forEach(c => { const r = c.getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < bd) { bd = dd; best = c; } });
+    if (best && best.dataset.id !== hl) focusCard(best.dataset.id, true);
+  }, 120); });
+  box.addEventListener('click', e => { const c = e.target.closest('.card2'); if (c) open(c.dataset.id, true); });
 }
 
 function render(){
@@ -448,7 +561,7 @@ function render(){
   ps = ps.slice(0, limit);
   $('list').innerHTML = !total ? '<div class="empty">조건에 맞는 가게가 없습니다.</div>' : ps.map(p => `
     <div class="item${selected===p.id?' sel':''}" data-id="${esc(p.id)}" role="button" tabindex="0">
-      <div class="badge" style="background:${TC(p.tier)}1f;color:${TC(p.tier)}">${p.tier}<br>티어</div>
+      <div class="badge" style="background:${TC(p.tier)}1f;color:${p.tier<=2?TC(1):'var(--sub2)'}">${TN[p.tier]}</div>
       <div><div class="nm">${esc(p.name)}</div>
         <div class="sm">${me && p.lat != null ? `<span class="dist">${fmtDist(dist(p))}</span> · ` : ''}${esc(p.category)}${p.dong ? ' · ' + esc(p.dong) : ''} · 부서 ${p.who_count}곳${p.lat == null ? ' · 위치 미확인' : ''}</div></div>
       <div class="num"><b>${p.visits}</b><span class="sm">회</span><div class="sm">총 ${man(p.amount_total)}</div></div>
@@ -460,20 +573,26 @@ function render(){
 }
 
 function showPins(){
-  const shown = selected && markers[selected] ? new Set([selected]) : lastShown;
-  const key = [...shown].join(',');
+  const plain = !!(selected && markers[selected]) || cardMode;
+  const shown = selected && markers[selected] ? new Set([selected]) : cardMode ? new Set(cardIds) : lastShown;
+  const key = (plain ? 'p:' : 'c:') + [...shown].join(',');
   if (key === showPins.key) return;
   showPins.key = key;
-  cluster.clearLayers();
-  cluster.addLayers(DATA.places.filter(p => markers[p.id] && shown.has(p.id)).map(p => markers[p.id]));
+  // 바뀐 것만 넣고 뺌
+  shownIds.forEach(id => { if (!shown.has(id) && markers[id]) pinLayer.removeLayer(markers[id]); });
+  shown.forEach(id => { if (!shownIds.has(id) && markers[id]) pinLayer.addLayer(markers[id]); });
+  shownIds = new Set([...shown].filter(id => markers[id]));
+  declutter();
 }
 
 function shortAddr(a){ return (a||'').replace(/^경(상)?남(도)?\s*/, '').replace(/^(창원|진주|김해)시\s*/, ''); }
 
 function open(id, pan){
   const p = DATA.places.find(x => x.id === id); if (!p) return;
+  if (cardMode) hideCards(false);
   selected = id;
   showPins();
+  highlight(id);
   document.querySelectorAll('.item').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
   const kakao = p.url ? p.url.replace(/^http:/, 'https:') : ('https://map.kakao.com/?q=' + encodeURIComponent(CITY.name + ' ' + p.name));
   const menu = p.url ? kakao + '#menuInfo' : kakao;
@@ -482,7 +601,7 @@ function open(id, pan){
   const route = p.lat ? `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.lat},${p.lng}` : null;
   $('detail').innerHTML = `
     <div class="dh">
-      <span class="eyebrow" style="color:${TC(p.tier)}">${p.tier}티어 · ${esc(p.category)}</span>
+      <span class="eyebrow" style="color:${p.tier<=2?TC(1):'var(--sub)'}">${TN[p.tier]} (${p.tier}티어) · ${esc(p.category)}</span>
       <h2>${esc(p.name)}${p.branch ? ` <span class="sm">${esc(p.branch)}</span>`:''}</h2>
       <div class="sm">부서 ${p.who_count}곳이 ${p.visits}번 찾았어요 · ${esc(p.addr || '위치 미확인')}${p.phone ? ' · ' + esc(p.phone) : ''}</div>
       <button class="close" id="dclose" aria-label="닫기">×</button>
@@ -513,9 +632,8 @@ function open(id, pan){
   if (isMobile()) { if (sheetState !== 'hide') prevSheet = sheetState; setSheet('hide'); }
   map.invalidateSize();
   if (pan && p.lat) {
-    map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), { animate: false });
-    // PC에서는 상세 카드가 지도 아래쪽을 덮으므로 핀이 카드 위로 보이게 올림
-    map.panBy([0, $('detail').offsetHeight / 2], { animate: false });
+    // 상세 카드가 지도 아래쪽을 덮으므로 핀이 카드 위로 보이게 올림
+    panAbove(p, $('detail').offsetHeight);
   }
 }
 let DONGS = [];
@@ -605,7 +723,7 @@ function setDong(v){
   } else bar.classList.remove('on');
 }
 
-function close(){ $('detail').classList.remove('open'); if (isMobile() && sheetState === 'hide') setSheet(prevSheet === 'hide' ? 'half' : prevSheet); map.invalidateSize(); selected = null; showPins(); document.querySelectorAll('.item.sel').forEach(e=>e.classList.remove('sel')); }
+function close(){ highlight(null); $('detail').classList.remove('open'); if (isMobile() && sheetState === 'hide') setSheet(prevSheet === 'hide' ? 'half' : prevSheet); map.invalidateSize(); selected = null; showPins(); document.querySelectorAll('.item.sel').forEach(e=>e.classList.remove('sel')); }
 
 function setup(){
   const c = DATA.counts;
@@ -620,7 +738,7 @@ function setup(){
   if (DATA.label) { $('demo').hidden = false; $('demo').textContent = '⚠ ' + DATA.label; }
   $('foot').innerHTML = `출처: 각 기관 업무추진비 공개자료 · 위치: 카카오 로컬 · 갱신 ${esc(DATA.generated)}<br>방문 빈도는 맛 평가가 아닙니다.`;
 
-  $('chips').innerHTML = [1,2,3,4,5].map(t => `<button class="chip" data-t="${t}" aria-pressed="${state.tiers.has(t)}"><span class="dot" style="background:${TC(t)}"></span>${t}티어 <span class="sm">${c['tier'+t]}</span></button>`).join('');
+  $('chips').innerHTML = [1,2,3,4,5].map(t => `<button class="chip" data-t="${t}" aria-pressed="${state.tiers.has(t)}"><span class="dot" style="background:${TC(t)}"></span>${TN[t]} <span class="sm">${c['tier'+t]}</span></button>`).join('');
   $('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
     const t = +b.dataset.t; state.tiers.has(t) ? state.tiers.delete(t) : state.tiers.add(t);
     if (!state.tiers.size) state.tiers = new Set([1,2,3,4,5]);
@@ -649,16 +767,18 @@ function setup(){
   $('howto').onclick = $('howto2').onclick = () => $('modal').classList.add('open');
   $('modalclose').onclick = () => $('modal').classList.remove('open');
   $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.remove('open'); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePicker(); close(); $('modal').classList.remove('open'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePicker(); hideCards(true); close(); $('modal').classList.remove('open'); } });
 
   const pts = [];
   // 낮은 티어부터 그려서 1티어가 위에 오도록
   [...DATA.places].sort((a,b)=>b.tier-a.tier).forEach(p => {
     if (p.lat == null) return;
-    const m = L.marker([p.lat, p.lng], { icon: pinIcon(p), title: p.name, zIndexOffset: (6-p.tier)*100, tier: p.tier });
-    m.on('click', () => open(p.id, false));
+    const m = L.marker([p.lat, p.lng], { icon: pinIcon(p, 'dot'), title: p.name, zIndexOffset: baseZ(p) }); m._mode = 'dot';
+    m.on('click', e => { L.DomEvent.stopPropagation(e); selected ? open(p.id, false) : showCards(p.id); });
     markers[p.id] = m; pts.push([p.lat, p.lng]);
   });
+  document.querySelectorAll('.tnm').forEach(e => e.textContent = '(' + TN[+e.dataset.t] + ')');
+  initCards();
   render();
   initSheet();
   map.invalidateSize();
