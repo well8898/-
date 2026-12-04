@@ -57,6 +57,11 @@ h1 em{font-style:normal;color:var(--blue)}
 .row.two select{flex:1 1 0;max-width:none}
 .dongbar{display:none;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 6px;padding:10px 14px;border-radius:12px;background:var(--blue-l);color:var(--ink);font-size:14px}
 .dongbar.on{display:flex}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sugg[hidden]{display:none}
+.sugg .lbl{font-size:13px;color:var(--sub);margin-right:2px}
+.sugg button{border:0;background:var(--blue-l);color:var(--blue);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.sugg button span{font-weight:400;opacity:.75;margin-left:3px}
 .dongbar b{color:var(--blue)}
 .dongbar button{white-space:nowrap;flex-shrink:0;border:0;background:none;color:var(--sub);font-size:13px;cursor:pointer;text-decoration:underline}
 input[type=search],select{border:0;border-radius:12px;padding:10px 14px;background:var(--soft);font-size:15px;outline:none}
@@ -228,9 +233,10 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <div class="controls">
         <div class="chips" id="chips"></div>
         <div class="row">
-          <input type="search" id="q" placeholder="가게·동네·부서 검색" aria-label="검색">
+          <input type="search" id="q" placeholder="가게·동네(예: 상남동)·부서 검색" aria-label="검색">
           <select id="cat" aria-label="음식 종류"><option value="">전체 종류</option></select>
         </div>
+        <div class="sugg" id="sugg" hidden></div>
         <div class="row two">
           <select id="dong" aria-label="동네"><option value="">전체 동네</option></select>
           <select id="sort" aria-label="정렬">
@@ -448,6 +454,22 @@ function open(id, pan){
     if (!matchMedia('(max-width:820px)').matches) map.panBy([0, $('detail').offsetHeight / 2], { animate: false });
   }
 }
+let DONGS = [];
+// 검색어에 맞는 동네 제안: "상남" → 상남동, "용지" → 용지동, "성산구" → 성산구의 동들
+function suggestDong(){
+  const q = state.q.trim().replace(/\s+/g, '');
+  const box = $('sugg');
+  if (q.length < 1 || !DONGS.length) { box.hidden = true; return; }
+  const hits = DONGS.filter(x => x.d.includes(q) || x.d.replace(/[0-9·.]/g, '').startsWith(q) || x.gu.startsWith(q))
+    .sort((a, b) => (b.d.startsWith(q) - a.d.startsWith(q)) || b.n - a.n).slice(0, 8);
+  if (!hits.length) { box.hidden = true; return; }
+  box.innerHTML = '<span class="lbl">동네</span>' + hits.map(x => `<button type="button" data-v="${esc(x.v)}">${esc(x.d)}<span>${x.n}</span></button>`).join('');
+  box.hidden = false;
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    state.q = ''; $('q').value = ''; box.hidden = true; setDong(b.dataset.v);
+  });
+}
+
 function setDong(v){
   state.dong = v; $('dong').value = v; limit = 200;
   if (v) { state.sort = 'visits'; $('sort').value = 'visits'; }  // 동을 고르면 '많이 찾은 순'
@@ -492,7 +514,11 @@ function setup(){
 
   const cats = {}; DATA.places.forEach(p => cats[p.category] = (cats[p.category]||0)+1);
   Object.entries(cats).sort((a,b)=>b[1]-a[1]).forEach(([k,n]) => $('cat').insertAdjacentHTML('beforeend', `<option value="${esc(k)}">${esc(k)} (${n})</option>`));
-  $('q').oninput = e => { state.q = e.target.value; limit = 200; render(); };
+  $('q').oninput = e => { state.q = e.target.value; limit = 200; render(); suggestDong(); };
+  $('q').onkeydown = e => {  // 엔터: 맞는 동네가 하나면 바로 선택
+    if (e.key !== 'Enter') return;
+    const b = $('sugg').querySelectorAll('button[data-v]'); if (b.length === 1) b[0].click();
+  };
   $('cat').onchange = e => { state.cat = e.target.value; limit = 200; render(); };
 
   // 동네(구 > 행정동) 목록: 가게 많은 순
@@ -506,6 +532,7 @@ function setup(){
     $('dong').appendChild(og);
   });
   $('dong').onchange = e => { setDong(e.target.value); };
+  DONGS = Object.entries(byGu).flatMap(([gu, ds]) => Object.entries(ds).map(([d, n]) => ({ v: gu + ' ' + d, gu, d, n })));
   $('sort').value = state.sort;
   $('sort').onchange = e => { state.sort = e.target.value; saveState(); render(); };
   $('list').onclick = e => { const it = e.target.closest('.item'); if (it) open(it.dataset.id, true); };
