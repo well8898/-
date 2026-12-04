@@ -57,11 +57,25 @@ h1 em{font-style:normal;color:var(--blue)}
 .row.two select{flex:1 1 0;max-width:none}
 .dongbar{display:none;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 6px;padding:10px 14px;border-radius:12px;background:var(--blue-l);color:var(--ink);font-size:14px}
 .dongbar.on{display:flex}
-.sugg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.sugg[hidden]{display:none}
-.sugg .lbl{font-size:13px;color:var(--sub);margin-right:2px}
-.sugg button{border:0;background:var(--blue-l);color:var(--blue);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}
-.sugg button span{font-weight:400;opacity:.75;margin-left:3px}
+.selbtn{flex:1 1 0;min-width:0;text-align:left;border:0;border-radius:12px;padding:10px 34px 10px 14px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7684' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selbtn.on{color:var(--blue);font-weight:600}
+.picker{position:fixed;inset:0;z-index:2100;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+.picker[hidden]{display:none}
+.pk{background:var(--panel);border-radius:20px;width:100%;max-width:420px;height:min(640px,80vh);display:flex;flex-direction:column;overflow:hidden}
+.pkh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px;position:relative}
+.pkh b{font-size:19px}
+.pkh .close{position:static}
+#pkq{margin:0 20px 8px;border:0;border-radius:12px;padding:12px 14px;background:var(--soft);font-size:16px;outline:none}
+#pkq:focus{box-shadow:0 0 0 2px var(--blue)}
+.pkl{flex:1;overflow:auto;padding:4px 8px 16px}
+.pkg{font-size:13px;color:var(--sub);font-weight:600;padding:14px 12px 6px}
+.pko{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px;border-radius:12px;font-size:16px;cursor:pointer;color:var(--ink)}
+.pko:hover{background:var(--soft2)}
+.pko.on{color:var(--blue);font-weight:600;background:var(--hover)}
+.pko span{font-size:14px;color:var(--sub);font-weight:400}
+.pko em{font-style:normal}
+.pko mark{background:none;color:var(--blue);font-weight:700}
+.pkempty{padding:30px 12px;color:var(--sub);text-align:center}
 .dongbar b{color:var(--blue)}
 .dongbar button{white-space:nowrap;flex-shrink:0;border:0;background:none;color:var(--sub);font-size:13px;cursor:pointer;text-decoration:underline}
 input[type=search],select{border:0;border-radius:12px;padding:10px 14px;background:var(--soft);font-size:15px;outline:none}
@@ -166,6 +180,9 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .chip{flex-shrink:0;padding:8px 14px;font-size:14px}
   input[type=search],select{padding:13px 16px;font-size:16px;border-radius:14px}
   .row.wrap select{max-width:60%}
+  .selbtn{padding:13px 34px 13px 16px;font-size:16px;border-radius:14px}
+  .picker{align-items:flex-end;padding:0}
+  .pk{max-width:none;height:78vh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}
   .dongbar{margin:0 20px 8px;font-size:15px}
   .list{overflow:visible;flex:none;padding:0}
   .item{grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:14px 20px;border-radius:0}
@@ -233,12 +250,11 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <div class="controls">
         <div class="chips" id="chips"></div>
         <div class="row">
-          <input type="search" id="q" placeholder="가게·동네(예: 상남동)·부서 검색" aria-label="검색">
+          <input type="search" id="q" placeholder="가게·동네·부서 검색" aria-label="검색">
           <select id="cat" aria-label="음식 종류"><option value="">전체 종류</option></select>
         </div>
-        <div class="sugg" id="sugg" hidden></div>
         <div class="row two">
-          <select id="dong" aria-label="동네"><option value="">전체 동네</option></select>
+          <button type="button" class="selbtn" id="dongbtn" aria-haspopup="dialog">전체 동네</button>
           <select id="sort" aria-label="정렬">
             <option value="tier">티어순</option>
             <option value="visits">방문 많은 순</option>
@@ -259,6 +275,14 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <section class="detail" id="detail" aria-live="polite"></section>
   </section>
 </div>
+</div>
+
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-label="동네 선택" hidden>
+  <div class="pk">
+    <div class="pkh"><b>동네 선택</b><button type="button" class="close" id="pkclose" aria-label="닫기">×</button></div>
+    <input type="search" id="pkq" placeholder="동 이름 검색 (예: 상남, 용지)" autocomplete="off" aria-label="동 이름 검색">
+    <div class="pkl" id="pkl"></div>
+  </div>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true">
@@ -455,23 +479,28 @@ function open(id, pan){
   }
 }
 let DONGS = [];
-// 검색어에 맞는 동네 제안: "상남" → 상남동, "용지" → 용지동, "성산구" → 성산구의 동들
-function suggestDong(){
-  const q = state.q.trim().replace(/\s+/g, '');
-  const box = $('sugg');
-  if (q.length < 1 || !DONGS.length) { box.hidden = true; return; }
-  const hits = DONGS.filter(x => x.d.includes(q) || x.d.replace(/[0-9·.]/g, '').startsWith(q) || x.gu.startsWith(q))
-    .sort((a, b) => (b.d.startsWith(q) - a.d.startsWith(q)) || b.n - a.n).slice(0, 8);
-  if (!hits.length) { box.hidden = true; return; }
-  box.innerHTML = '<span class="lbl">동네</span>' + hits.map(x => `<button type="button" data-v="${esc(x.v)}">${esc(x.d)}<span>${x.n}</span></button>`).join('');
-  box.hidden = false;
-  box.querySelectorAll('button').forEach(b => b.onclick = () => {
-    state.q = ''; $('q').value = ''; box.hidden = true; setDong(b.dataset.v);
+// 동네 선택 창 (검색 가능)
+function openPicker(){ $('pkq').value = ''; drawPicker(); $('picker').hidden = false; if (!matchMedia('(max-width:820px)').matches) $('pkq').focus(); }
+function closePicker(){ $('picker').hidden = true; }
+function drawPicker(){
+  const q = $('pkq').value.trim().replace(/\s+/g, '');
+  const hit = x => !q || x.d.includes(q) || x.gu.includes(q);
+  const mk = (txt) => q ? esc(txt).replace(esc(q), m => `<mark>${m}</mark>`) : esc(txt);
+  let html = q ? '' : `<button type="button" class="pko${state.dong ? '' : ' on'}" data-v="">전체 동네<span>${DATA.places.length.toLocaleString()}</span></button>`;
+  let gu = '';
+  const rows = DONGS.filter(hit);
+  rows.forEach(x => {
+    if (x.gu !== gu) { gu = x.gu; html += `<div class="pkg">${esc(gu)}</div>`; }
+    html += `<button type="button" class="pko${state.dong === x.v ? ' on' : ''}" data-v="${esc(x.v)}"><em>${mk(x.d)}</em><span>${x.n}곳</span></button>`;
   });
+  if (q && !rows.length) html = `<div class="pkempty">'${esc(q)}'에 맞는 동네가 없어요</div>`;
+  $('pkl').innerHTML = html;
 }
 
 function setDong(v){
-  state.dong = v; $('dong').value = v; limit = 200;
+  state.dong = v; limit = 200;
+  $('dongbtn').textContent = v ? v.split(' ').slice(1).join(' ') : '전체 동네';
+  $('dongbtn').classList.toggle('on', !!v);
   if (v) { state.sort = 'visits'; $('sort').value = 'visits'; }  // 동을 고르면 '많이 찾은 순'
   close(); render();
   const ps = DATA.places.filter(p => p.lat != null && (!v || (p.gu + ' ' + p.dong) === v) && state.tiers.has(p.tier));
@@ -514,25 +543,19 @@ function setup(){
 
   const cats = {}; DATA.places.forEach(p => cats[p.category] = (cats[p.category]||0)+1);
   Object.entries(cats).sort((a,b)=>b[1]-a[1]).forEach(([k,n]) => $('cat').insertAdjacentHTML('beforeend', `<option value="${esc(k)}">${esc(k)} (${n})</option>`));
-  $('q').oninput = e => { state.q = e.target.value; limit = 200; render(); suggestDong(); };
-  $('q').onkeydown = e => {  // 엔터: 맞는 동네가 하나면 바로 선택
-    if (e.key !== 'Enter') return;
-    const b = $('sugg').querySelectorAll('button[data-v]'); if (b.length === 1) b[0].click();
-  };
+  $('q').oninput = e => { state.q = e.target.value; limit = 200; render(); };
   $('cat').onchange = e => { state.cat = e.target.value; limit = 200; render(); };
 
   // 동네(구 > 행정동) 목록: 가게 많은 순
   const byGu = {};
   DATA.places.forEach(p => { if (!p.dong) return; (byGu[p.gu] ||= {}); byGu[p.gu][p.dong] = (byGu[p.gu][p.dong] || 0) + 1; });
-  Object.keys(byGu).sort().forEach(gu => {
-    const og = document.createElement('optgroup'); og.label = gu;
-    Object.entries(byGu[gu]).sort((a,b) => b[1]-a[1]).forEach(([d,n]) => {
-      const o = document.createElement('option'); o.value = gu + ' ' + d; o.textContent = `${d} (${n})`; og.appendChild(o);
-    });
-    $('dong').appendChild(og);
-  });
-  $('dong').onchange = e => { setDong(e.target.value); };
-  DONGS = Object.entries(byGu).flatMap(([gu, ds]) => Object.entries(ds).map(([d, n]) => ({ v: gu + ' ' + d, gu, d, n })));
+  DONGS = Object.keys(byGu).sort().flatMap(gu => Object.entries(byGu[gu]).sort((a,b) => b[1]-a[1]).map(([d, n]) => ({ v: gu + ' ' + d, gu, d, n })));
+  $('dongbtn').onclick = openPicker;
+  $('pkclose').onclick = closePicker;
+  $('picker').onclick = e => { if (e.target.id === 'picker') closePicker(); };
+  $('pkq').oninput = drawPicker;
+  $('pkq').onkeydown = e => { if (e.key === 'Enter') { const b = $('pkl').querySelectorAll('.pko[data-v]:not([data-v=""])'); if (b.length === 1) b[0].click(); } };
+  $('pkl').onclick = e => { const b = e.target.closest('.pko'); if (b) { closePicker(); setDong(b.dataset.v); } };
   $('sort').value = state.sort;
   $('sort').onchange = e => { state.sort = e.target.value; saveState(); render(); };
   $('list').onclick = e => { const it = e.target.closest('.item'); if (it) open(it.dataset.id, true); };
@@ -540,7 +563,7 @@ function setup(){
   $('howto').onclick = $('howto2').onclick = () => $('modal').classList.add('open');
   $('modalclose').onclick = () => $('modal').classList.remove('open');
   $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.remove('open'); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); $('modal').classList.remove('open'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePicker(); close(); $('modal').classList.remove('open'); } });
 
   const pts = [];
   // 낮은 티어부터 그려서 1티어가 위에 오도록
